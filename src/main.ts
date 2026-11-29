@@ -8,7 +8,13 @@ import {
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { inject, provideAppInitializer } from '@angular/core';
+import {
+  ErrorHandler,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { GlobalErrorHandler } from './app/core/services/global-error-handler';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { AuthBootstrapService } from './app/auth/services/auth-bootstrap.service';
@@ -19,6 +25,8 @@ import { SimpleShareIdbService } from './app/core/services/simpleshare-idb.servi
 
 bootstrapApplication(AppComponent, {
   providers: [
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
+    provideBrowserGlobalErrorListeners(),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     // Only the chevron in headers: on iOS Ionic defaults the back button label
     // to "Back", which does not belong in this design.

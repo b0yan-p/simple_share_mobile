@@ -25,6 +25,7 @@
     "@angular/platform-browser-dynamic": "^20.0.0",
     "@angular/router": "^20.0.0",
     "@capacitor-community/sqlite": "^8.0.1",
+    "@capacitor-firebase/crashlytics": "^8.6.0",
     "@capacitor/android": "^8.0.1",
     "@capacitor/app": "8.0.0",
     "@capacitor/core": "8.0.1",
@@ -42,6 +43,7 @@
     "idb": "^8.0.3",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
+    "stacktrace-js": "^2.0.2",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },
