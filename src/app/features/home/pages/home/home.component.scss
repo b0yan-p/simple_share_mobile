@@ -58,6 +58,7 @@ ion-content {
     }
 
     ion-button {
+      height: 34px;
       --background: #fff;
       --background-hover: #f3efff;
       --background-focused: #f3efff;
@@ -66,6 +67,13 @@ ion-content {
       --padding-start: 8px;
       --padding-end: 8px;
       font-weight: 700;
+    }
+  }
+
+  .create-group-card--offline .create-group-card__illustration {
+    &::before,
+    &::after {
+      display: none;
     }
   }
 

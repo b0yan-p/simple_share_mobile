@@ -108,7 +108,7 @@ export class AppUpdateService implements OnDestroy {
     await this.readActivatedPolicy();
     try {
       await FirebaseRemoteConfig.setSettings({
-        minimumFetchIntervalInSeconds: environment.production ? 0 : 0,
+        minimumFetchIntervalInSeconds: environment.production ? 7200 : 0,
         fetchTimeoutInSeconds: 4,
       });
       await FirebaseRemoteConfig.fetchAndActivate();

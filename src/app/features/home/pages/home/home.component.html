@@ -20,16 +20,32 @@
     <p>Here's what's happening</p>
   </section>
 
-  <section class="create-group-card" aria-labelledby="create-group-heading">
+  <section
+    class="create-group-card"
+    [class.create-group-card--offline]="!networkService.isOnline()"
+    aria-labelledby="create-group-heading"
+  >
     <div class="create-group-card__illustration" aria-hidden="true">
-      <img src="/assets/images/logo.png" alt="" />
+      <img
+        [src]="
+          networkService.isOnline()
+            ? '/assets/images/logo.png'
+            : '/assets/images/logo-offline.png'
+        "
+        alt=""
+      />
     </div>
     <div class="create-group-card__content">
-      <h2 id="create-group-heading">Ready to split?</h2>
-      <p>Create a group to start sharing expenses.</p>
-      <ion-button expand="block" type="button" (click)="openCreateGroup()"
-        >Create group</ion-button
-      >
+      @if (networkService.isOnline()) {
+        <h2 id="create-group-heading">Ready to split?</h2>
+        <p>Create a group to start sharing expenses.</p>
+        <ion-button expand="block" type="button" (click)="openCreateGroup()">
+          Create group
+        </ion-button>
+      } @else {
+        <h2 id="create-group-heading">You're offline</h2>
+        <p>But don't worry,<br />You can still add expense</p>
+      }
     </div>
   </section>
 
