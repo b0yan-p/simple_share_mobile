@@ -43,9 +43,9 @@ export class ListItemComponent {
   disableSwipeActions = input<boolean>(false);
 
   // events
-  onUpdate = output<void>();
-  onDelete = output<void>();
-  onClick = output<void>();
+  update = output<void>();
+  delete = output<void>();
+  open = output<void>();
 
   isAlertOpen = false;
   alertButtons = [
@@ -59,7 +59,7 @@ export class ListItemComponent {
       role: 'confirm',
       cssClass: 'delete-confirmation',
       handler: () => {
-        this.onDelete.emit();
+        this.delete.emit();
       },
     },
   ];
@@ -75,6 +75,6 @@ export class ListItemComponent {
       return;
     }
 
-    this.onClick.emit();
+    this.open.emit();
   }
 }

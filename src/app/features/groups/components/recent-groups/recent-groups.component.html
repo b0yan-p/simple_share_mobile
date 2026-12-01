@@ -15,9 +15,9 @@
           [descriptionColor]="
             group.netBalance === 0 ? 'default' : group.netBalance < 0 ? 'error' : 'success'
           "
-          (onClick)="navigateToGroupDetails(group.id)"
-          (onUpdate)="navigateToEditGroup(group.id)"
-          (onDelete)="onDelete(group.id)"
+          (open)="navigateToGroupDetails(group.id)"
+          (update)="navigateToEditGroup(group.id)"
+          (delete)="onDelete(group.id)"
         />
       }
     </ion-list>

@@ -13,6 +13,7 @@ import {
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
+  provideZoneChangeDetection,
 } from '@angular/core';
 import { GlobalErrorHandler } from './app/core/services/global-error-handler';
 import { AppComponent } from './app/app.component';
@@ -25,6 +26,7 @@ import { SimpleShareIdbService } from './app/core/services/simpleshare-idb.servi
 
 bootstrapApplication(AppComponent, {
   providers: [
+    provideZoneChangeDetection(),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideBrowserGlobalErrorListeners(),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

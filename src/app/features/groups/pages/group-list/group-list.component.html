@@ -22,8 +22,8 @@
           [descriptionColor]="
             group.netBalance > 0 ? 'success' : group.netBalance < 0 ? 'error' : 'default'
           "
-          (onUpdate)="router.navigate(['groups', group.id])"
-          (onDelete)="onDelete(group.id)"
+          (update)="router.navigate(['groups', group.id])"
+          (delete)="onDelete(group.id)"
         />
       }
     </ion-list>
