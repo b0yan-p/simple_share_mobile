@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { AppLauncher } from '@capacitor/app-launcher';
 import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -40,6 +41,18 @@ import { DeleteAccountDialogComponent } from '../../components/delete-account-di
 import { HelpFeedbackSheetComponent } from '../../components/help-feedback-sheet/help-feedback-sheet.component';
 import { ProfileService } from '../../services/profile.service';
 
+type SettingsRow = {
+  label: string;
+  icon: string;
+  danger?: boolean;
+  url?: string;
+};
+
+type SettingsSection = {
+  title: string;
+  rows: SettingsRow[];
+};
+
 @Component({
   selector: 'app-settings',
   templateUrl: './settings.component.html',
@@ -74,7 +87,7 @@ export class SettingsComponent {
   );
   protected readonly deleting = signal(false);
 
-  protected readonly sections = computed(() => [
+  protected readonly sections = computed<SettingsSection[]>(() => [
     {
       title: 'Account',
       rows: [
@@ -88,8 +101,16 @@ export class SettingsComponent {
       title: 'Support & Legal',
       rows: [
         { label: 'Help & Feedback', icon: 'chatbubble-outline' },
-        { label: 'Privacy Policy', icon: 'shield-outline' },
-        { label: 'Terms of Service', icon: 'document-text-outline' },
+        {
+          label: 'Privacy Policy',
+          icon: 'shield-outline',
+          url: 'https://shareorb.app/privacy/',
+        },
+        {
+          label: 'Terms of Service',
+          icon: 'document-text-outline',
+          url: 'https://shareorb.app/terms/',
+        },
         { label: 'About ShareOrb', icon: 'information-circle-outline' },
       ],
     },
@@ -184,5 +205,14 @@ export class SettingsComponent {
 
   protected logout(): void {
     this.auth.logout();
+  }
+
+  protected async openLegalPage(url: string): Promise<void> {
+    try {
+      const result = await AppLauncher.openUrl({ url });
+      if (!result.completed) throw new Error('Could not open URL');
+    } catch {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
   }
 }

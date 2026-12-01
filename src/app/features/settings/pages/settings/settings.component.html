@@ -63,14 +63,16 @@
         <ion-list class="settings-list">
           @for (row of section.rows; track row.label; let last = $last) {
             <ion-item
-              [button]="section.title === 'Account' || row.label === 'Help & Feedback'"
+              [button]="section.title === 'Account' || row.label === 'Help & Feedback' || !!row.url"
               [detail]="false"
               (click)="
                 row.label === 'Change password'
                   ? changePasswordDialog.open()
                   : row.label === 'Delete Account'
                     ? deleteAccountDialog.open()
-                    : row.label === 'Help & Feedback' && helpFeedbackSheet.open()
+                    : row.label === 'Help & Feedback'
+                      ? helpFeedbackSheet.open()
+                      : row.url && openLegalPage(row.url)
               "
               [lines]="last ? 'none' : 'inset'"
             >
