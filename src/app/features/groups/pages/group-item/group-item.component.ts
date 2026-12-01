@@ -70,7 +70,7 @@ export class GroupItemComponent implements OnInit {
 
   form = new FormGroup(
     {
-      type: new FormControl(GroupType.Other, { nonNullable: true }),
+      type: new FormControl(GroupType.Trip, { nonNullable: true }),
       coverImageKey: new FormControl(resolveGroupCover(GroupType.Other).key, {
         nonNullable: true,
       }),
