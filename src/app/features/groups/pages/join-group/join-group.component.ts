@@ -10,7 +10,7 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { alertCircleOutline, checkmarkCircle } from 'ionicons/icons';
+import { alertCircleOutline, checkmarkCircle, chevronBackOutline } from 'ionicons/icons';
 import { ToastService } from 'src/app/core/services/toast.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -66,7 +66,7 @@ export class JoinGroupComponent implements OnInit {
   alreadyMember = signal(false);
 
   constructor() {
-    addIcons({ alertCircleOutline, checkmarkCircle });
+    addIcons({ alertCircleOutline, checkmarkCircle, chevronBackOutline });
   }
 
   ngOnInit(): void {

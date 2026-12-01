@@ -40,33 +40,37 @@
       </div>
     } @else {
       <!-- Invitation -->
-      <div class="panel">
-        <app-avatar [name]="preview()!.groupName" [src]="null" [size]="72" />
-        <h3 class="panel__title">{{ preview()!.groupName }}</h3>
-        <small class="c-text">
-          {{ preview()!.memberCount }}
-          {{ preview()!.memberCount === 1 ? 'member' : 'members' }}
-        </small>
-        <p class="panel__text c-text">You've been invited to join this group.</p>
+      <div class="invitation">
+        <img class="invitation__illustration" src="/assets/images/logo-join-group.png" alt="" />
+        <div class="invitation__card">
+          <app-avatar [name]="preview()!.groupName" [src]="null" [size]="76" />
+          <h2 class="invitation__title">{{ preview()!.groupName }}</h2>
+          <p class="invitation__members">
+            {{ preview()!.memberCount }}
+            {{ preview()!.memberCount === 1 ? 'member' : 'members' }}
+          </p>
+          <p class="invitation__message">You've been invited to join this group.</p>
+        </div>
+        <div class="invitation__actions">
+          <ion-button
+            expand="block"
+            color="primary"
+            class="cta"
+            [disabled]="joining()"
+            (click)="join()"
+          >
+            @if (joining()) {
+              <ion-spinner name="crescent" slot="start" />
+              Joining...
+            } @else {
+              Join group
+            }
+          </ion-button>
 
-        <ion-button
-          expand="block"
-          color="primary"
-          class="cta"
-          [disabled]="joining()"
-          (click)="join()"
-        >
-          @if (joining()) {
-            <ion-spinner name="crescent" slot="start" />
-            Joining...
-          } @else {
-            Join group
-          }
-        </ion-button>
-
-        <ion-button expand="block" fill="clear" [disabled]="joining()" (click)="goHome()">
-          Not now
-        </ion-button>
+          <ion-button expand="block" fill="clear" [disabled]="joining()" (click)="goHome()">
+            Not now
+          </ion-button>
+        </div>
       </div>
     }
   </div>
