@@ -1,0 +1,71 @@
+.update-content {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  text-align: center;
+  background:
+    url('/assets/images/clauds.png') bottom center / 100% auto no-repeat,
+    linear-gradient(to bottom, #fcfbff 0%, #faf9ff 70%, #f8f5ff 100%);
+  overflow-y: auto;
+  color: var(--ss-text-heading);
+}
+.message {
+  flex-shrink: 0;
+  margin: 0;
+  padding-block: 8px 24px;
+}
+img {
+  display: block;
+  width: 240px;
+  max-width: 60%;
+  height: auto;
+  margin: 0 auto 24px;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+  color: var(--ss-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.actions {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+ion-button {
+  margin: 0;
+  min-height: 48px;
+}
+ion-button[fill='clear'] {
+  margin-top: 8px;
+}
+.error {
+  color: var(--ss-error);
+  margin-bottom: 16px;
+}
+.update-content.required {
+  height: 100%;
+  padding: max(24px, var(--ion-safe-area-top, 0px)) max(24px, var(--ion-safe-area-right, 0px))
+    max(24px, var(--ion-safe-area-bottom, 0px)) max(24px, var(--ion-safe-area-left, 0px));
+  .message {
+    max-width: 400px;
+    align-self: center;
+    margin-top: auto;
+  }
+  .actions {
+    margin-bottom: auto;
+  }
+}
+
+ion-modal.update-required {
+  --width: 100%;
+  --height: 100%;
+  --max-height: 100%;
+  --border-radius: 0;
+}

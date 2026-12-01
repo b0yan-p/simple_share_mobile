@@ -75,3 +75,24 @@
 // Toast styles moved to theme/components/_toast.scss
 
 // Input / toggle / datetime styles moved to theme/components/_input.scss
+
+ion-modal.update-optional {
+  --width: min(360px, calc(100% - 32px));
+  --height: auto;
+  --max-height: calc(
+    100% - max(24px, var(--ion-safe-area-top, 0px)) - max(
+        24px,
+        var(--ion-safe-area-bottom, 0px)
+      )
+  );
+  --border-radius: var(--ss-radius-2xl);
+  --backdrop-opacity: 0.32;
+  --box-shadow: var(--ss-shadow-lg);
+}
+
+// Inline Ionic modals wrap content in an absolutely positioned page by default.
+ion-modal.update-optional .ion-delegate-host {
+  position: relative;
+  height: auto;
+  overflow-y: auto;
+}

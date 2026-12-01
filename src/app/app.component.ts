@@ -7,6 +7,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { distinctUntilChanged, filter, forkJoin, switchMap, takeUntil } from 'rxjs';
 import { DeletedAccountCleanup } from './auth/services/deleted-account-cleanup.service';
+import { AppUpdateComponent } from './core/components/app-update/app-update.component';
 import { NetworkService } from './core/services/network.service';
 import { SimpleShareIdbService } from './core/services/simpleshare-idb.service';
 import { ExpenseFacade } from './features/expenses/services/expense-facade.service';
@@ -14,7 +15,7 @@ import { ExpenseFacade } from './features/expenses/services/expense-facade.servi
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  imports: [IonApp, IonRouterOutlet],
+  imports: [IonApp, IonRouterOutlet, AppUpdateComponent],
 })
 export class AppComponent implements OnInit {
   private readonly networkService = inject(NetworkService);
@@ -53,9 +54,16 @@ export class AppComponent implements OnInit {
       return;
     }
 
-    await App.addListener('appUrlOpen', (event: URLOpenListenerEvent) =>
+    const listener = await App.addListener('appUrlOpen', (event: URLOpenListenerEvent) =>
       this.followDeepLink(event.url),
     );
+    if (this.destroyRef.destroyed) {
+      await listener.remove();
+      return;
+    }
+    this.destroyRef.onDestroy(() => {
+      void listener.remove();
+    });
 
     const launch = await App.getLaunchUrl();
     if (launch?.url) this.followDeepLink(launch.url);

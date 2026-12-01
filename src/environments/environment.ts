@@ -5,6 +5,8 @@
 export const environment = {
   production: false,
   appVersion: '1.0.0',
+  // If we have optional update and user says "Later", we will not show the update prompt again for this many hours.
+  optionalUpdateCooldownHours: 48,
   // baseAPIUrl: 'https://1dnnt4tf-5169.euw.devtunnels.ms/api',
   baseAPIUrl: 'https://api.shareorb.app/api',
   clientUrl: 'http://localhost:4200',

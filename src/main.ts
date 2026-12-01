@@ -15,14 +15,16 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
 } from '@angular/core';
-import { GlobalErrorHandler } from './app/core/services/global-error-handler';
+import { firstValueFrom } from 'rxjs';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { AuthBootstrapService } from './app/auth/services/auth-bootstrap.service';
-import { authInterceptor } from './app/core/interceptors/auth-interceptor.interceptor';
-import { firstValueFrom } from 'rxjs';
 import { DeletedAccountCleanup } from './app/auth/services/deleted-account-cleanup.service';
+import { authInterceptor } from './app/core/interceptors/auth-interceptor.interceptor';
+import { GlobalErrorHandler } from './app/core/services/global-error-handler';
 import { SimpleShareIdbService } from './app/core/services/simpleshare-idb.service';
+
+import { AppUpdateService } from './app/core/services/app-update.service';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -35,6 +37,15 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular({ backButtonText: '' }),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(withInterceptors([authInterceptor])),
+    provideAppInitializer(() => {
+      const updates = inject(AppUpdateService);
+      console.log('[AppUpdate] Initializer started');
+      // Evaluate the persisted policy before rendering; remote work is background only.
+      return updates.initialize().then(() => {
+        console.log('[AppUpdate] Initializer in than');
+        void updates.checkForUpdate();
+      });
+    }),
     provideAppInitializer(() => {
       const boot = inject(AuthBootstrapService);
       const cleanup = inject(DeletedAccountCleanup);

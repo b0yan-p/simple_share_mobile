@@ -1,3 +1,7 @@
 <ion-app>
-  <ion-router-outlet />
+  <ion-router-outlet
+    [attr.inert]="update.required() ? '' : null"
+    [attr.aria-hidden]="update.required() ? 'true' : null"
+  />
+  <app-update #update />
 </ion-app>

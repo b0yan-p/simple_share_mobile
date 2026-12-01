@@ -1,0 +1,44 @@
+<ion-modal
+  #modal
+  [class.update-optional]="!required()"
+  [class.update-required]="required()"
+  [isOpen]="isOpen()"
+  [canDismiss]="canDismiss"
+  [backdropDismiss]="!required()"
+  [attr.aria-label]="required() ? 'Update required' : 'Update available'"
+>
+  <ng-template>
+    <div class="update-content" [class.required]="required()">
+      <div class="message">
+        <img src="assets/images/logo-download.png" alt="" />
+        <h1 tabindex="-1">{{ required() ? 'Update required' : 'Update available' }}</h1>
+        <p>
+          {{
+            required()
+              ? 'Please update ShareOrb to the latest version to continue using the app.'
+              : 'A new version of ShareOrb is available. Update now to enjoy the latest improvements.'
+          }}
+        </p>
+      </div>
+      <div class="actions">
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <ion-button
+          expand="block"
+          class="btn-lg"
+          [disabled]="opening()"
+          [attr.aria-busy]="opening()"
+          (click)="openStore()"
+        >
+          Update now
+        </ion-button>
+        @if (!required()) {
+          <ion-button expand="block" fill="clear" (click)="modal.dismiss(undefined, 'later')">
+            Maybe later
+          </ion-button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
