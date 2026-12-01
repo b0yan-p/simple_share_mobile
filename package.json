@@ -66,6 +66,10 @@
     "vitest": "^4.1.12"
   },
   "description": "An Ionic project",
+  "overrides": {
+    "glob@^13.0.0": "14.0.7",
+    "minimatch@^10.0.0": "11.0.10"
+  },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,
     "esbuild@0.28.1": true,
