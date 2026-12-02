@@ -29,9 +29,11 @@
 
   <!-- Options -->
   <ion-item-options>
-    <ion-item-option color="danger" (click)="openDeleteAlert($event, true)">
-      <ion-icon name="trash-outline" />
-    </ion-item-option>
+    @if (showDelete()) {
+      <ion-item-option color="danger" (click)="openDeleteAlert($event, true)">
+        <ion-icon name="trash-outline" />
+      </ion-item-option>
+    }
     <ion-item-option (click)="update.emit()">
       <ion-icon name="create-outline" />
     </ion-item-option>
@@ -39,6 +41,7 @@
 </ion-item-sliding>
 
 <!-- Delete alert -->
+@if (showDelete()) {
 <ion-alert
   [isOpen]="isAlertOpen"
   header="Delete '{{ title() }}'"
@@ -46,3 +49,4 @@
   [buttons]="alertButtons"
   (didDismiss)="openDeleteAlert($event, false)"
 />
+}

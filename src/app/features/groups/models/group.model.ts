@@ -2,6 +2,7 @@ import { GroupType } from './group-type.model';
 import { BaseModel } from 'src/app/core/models/base-model';
 
 export class GroupListItem {
+  canDelete?: boolean;
   type?: GroupType;
   coverImageKey?: string | null;
   currency!: string;
@@ -15,6 +16,7 @@ export class GroupListItem {
 }
 
 export class Group implements BaseModel {
+  canDelete?: boolean;
   type?: GroupType;
   coverImageKey?: string | null;
   currency!: string;

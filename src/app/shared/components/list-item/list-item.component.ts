@@ -41,6 +41,7 @@ export class ListItemComponent {
 
   // actions
   disableSwipeActions = input<boolean>(false);
+  showDelete = input<boolean>(true);
 
   // events
   update = output<void>();
@@ -59,13 +60,14 @@ export class ListItemComponent {
       role: 'confirm',
       cssClass: 'delete-confirmation',
       handler: () => {
-        this.delete.emit();
+        if (this.showDelete()) this.delete.emit();
       },
     },
   ];
 
   openDeleteAlert(event: Event, isOpen: boolean) {
     event.stopPropagation();
+    if (isOpen && !this.showDelete()) return;
     this.isAlertOpen = isOpen;
   }
 

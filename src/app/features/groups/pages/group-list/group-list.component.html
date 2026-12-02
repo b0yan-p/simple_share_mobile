@@ -18,6 +18,7 @@
         <app-list-item
           [navigatePath]="['groups', group.id, 'details']"
           [title]="group.name"
+          [showDelete]="group.canDelete === true"
           [description]="group.netBalanceMessage"
           [descriptionColor]="
             group.netBalance > 0 ? 'success' : group.netBalance < 0 ? 'error' : 'default'

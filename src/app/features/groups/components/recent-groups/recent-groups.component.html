@@ -9,6 +9,7 @@
       @for (group of facade.recentStore.items(); track group.id) {
         <app-list-item
           [title]="group.name"
+          [showDelete]="group.canDelete === true"
           [showChevron]="true"
           [id]="group.id"
           [description]="group.netBalanceMessage"
