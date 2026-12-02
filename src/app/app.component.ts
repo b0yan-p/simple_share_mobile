@@ -5,8 +5,18 @@ import { App, URLOpenListenerEvent } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
-import { distinctUntilChanged, filter, forkJoin, switchMap, takeUntil } from 'rxjs';
+import {
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  forkJoin,
+  switchMap,
+  takeUntil,
+  catchError,
+  of,
+} from 'rxjs';
 import { DeletedAccountCleanup } from './auth/services/deleted-account-cleanup.service';
+import { TokenStorageService } from './auth/services/token-storage.service';
 import { AppUpdateComponent } from './core/components/app-update/app-update.component';
 import { NetworkService } from './core/services/network.service';
 import { SimpleShareIdbService } from './core/services/simpleshare-idb.service';
@@ -24,6 +34,8 @@ export class AppComponent implements OnInit {
   private readonly expenseFacade = inject(ExpenseFacade);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly session = inject(TokenStorageService);
+  private readonly token$ = toObservable(this.session.token);
   private readonly online$ = toObservable(this.networkService.isOnline);
 
   ngOnInit(): void {
@@ -32,10 +44,13 @@ export class AppComponent implements OnInit {
 
     forkJoin([this.networkService.initialize(), this.idb.initialize()])
       .pipe(
-        switchMap(() => this.online$),
-        distinctUntilChanged(),
-        filter((isOnline) => isOnline),
-        switchMap(() => this.expenseFacade.syncPendingExpenses()),
+        switchMap(() => combineLatest([this.online$, this.token$])),
+        filter(([online]) => online && this.session.isAuthenticated()),
+        switchMap(() => this.idb.initialize()),
+        switchMap(() =>
+          this.expenseFacade.syncPendingExpenses().pipe(catchError(() => of(void 0))),
+        ),
+        takeUntil(this.idb.ended),
         takeUntil(this.cleanup.ended),
         takeUntilDestroyed(this.destroyRef),
       )

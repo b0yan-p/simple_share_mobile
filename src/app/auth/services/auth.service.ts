@@ -2,8 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
 import { Router } from '@angular/router';
-import { catchError, first, Observable, of, switchMap } from 'rxjs';
+import { AlertController } from '@ionic/angular/standalone';
+import { catchError, first, firstValueFrom, from, Observable, of, switchMap } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { SimpleShareIdbService } from '../../core/services/simpleshare-idb.service';
 import { ConfirmEmailInput } from '../models/confirm-email-input.model';
 import { ConfirmEmailResult } from '../models/confirm-email-result.model';
 import { GoogleLoginInput } from '../models/google-login-input.model';
@@ -18,6 +20,9 @@ import { TokenStorageService } from './token-storage.service';
   providedIn: 'root',
 })
 export class AuthService {
+  private database = inject(SimpleShareIdbService);
+  private alerts = inject(AlertController);
+  private ending = false;
   private http = inject(HttpClient);
   private tokenStorage = inject(TokenStorageService);
   private googleAuth = inject(GoogleAuthService);
@@ -80,6 +85,8 @@ export class AuthService {
       first(),
       switchMap((res) => this.tokenStorage.setUser(res)),
       switchMap((res) => this.tokenStorage.setAccessToken(res.token)),
+      switchMap(() => this.database.initialize()),
+      switchMap(() => of(true)),
     );
   }
 
@@ -95,6 +102,8 @@ export class AuthService {
       first(),
       switchMap((res) => this.tokenStorage.setUser(res)),
       switchMap((res) => this.tokenStorage.setAccessToken(res.token)),
+      switchMap(() => this.database.initialize()),
+      switchMap(() => of(true)),
       catchError((err) => {
         console.error(err);
         throw err;
@@ -102,8 +111,39 @@ export class AuthService {
     );
   }
 
-  public logout() {
-    this.clearSession().subscribe(() => this.router.navigate(['welcome']));
+  public async logout(expired = false): Promise<void> {
+    if (this.ending) return;
+    this.ending = true;
+    try {
+      if (!expired) {
+        await firstValueFrom(this.database.initialize());
+        const pending = await this.database.db.getAll('pending_expenses');
+        if (pending.length) {
+          const alert = await this.alerts.create({
+            header: 'Unsynced expenses',
+            message: `${pending.length} expenses will stay on this device and sync when you sign in to this account again.`,
+            buttons: [
+              { text: 'Cancel', role: 'cancel' },
+              { text: 'Logout', role: 'confirm' },
+            ],
+          });
+          await alert.present();
+          if ((await alert.onDidDismiss()).role !== 'confirm') return;
+        }
+      }
+      if (!(await firstValueFrom(this.clearSession())))
+        throw new Error('Session cleanup failed');
+      window.location.replace(new URL('welcome', document.baseURI).href);
+    } catch {
+      const alert = await this.alerts.create({
+        header: 'Could not sign out',
+        message: 'Your pending expenses remain saved. Please try again.',
+        buttons: ['OK'],
+      });
+      await alert.present();
+    } finally {
+      this.ending = false;
+    }
   }
 
   public clearSession(): Observable<boolean> {
@@ -122,6 +162,10 @@ export class AuthService {
       )
       .subscribe();
 
-    return this.tokenStorage.clearAll().pipe(first());
+    return from(this.database.lockAndClearCache()).pipe(
+      catchError(() => of(void 0)),
+      switchMap(() => this.tokenStorage.clearAll()),
+      first(),
+    );
   }
 }

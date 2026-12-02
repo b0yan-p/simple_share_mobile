@@ -83,7 +83,10 @@ export class ResetPasswordComponent {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.busy.set(false)),
       )
-      .subscribe({ error: () => this.error.set('Could not sign out. Please try again.') });
+      .subscribe({
+        next: () => window.location.reload(),
+        error: () => this.error.set('Could not sign out. Please try again.'),
+      });
   }
 
   protected resetPassword(): void {

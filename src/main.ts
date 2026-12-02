@@ -51,12 +51,13 @@ bootstrapApplication(AppComponent, {
       const cleanup = inject(DeletedAccountCleanup);
       const idb = inject(SimpleShareIdbService);
       return (async () => {
+        await firstValueFrom(boot.init());
         if (cleanup.pending) {
           await cleanup.recover();
           // Navigation starts a new bootstrap on welcome.
           return new Promise<void>(() => {});
         }
-        await Promise.all([firstValueFrom(idb.initialize()), firstValueFrom(boot.init())]);
+        await firstValueFrom(idb.initialize());
       })();
     }),
   ],

@@ -1,3 +1,4 @@
+import { SimpleShareIdbService } from '../services/simpleshare-idb.service';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, takeUntil, throwError } from 'rxjs';
@@ -30,14 +31,16 @@ const skipsAuth = (url: string): boolean =>
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (skipsAuth(req.url)) return next(req);
 
+  const database = inject(SimpleShareIdbService);
+  if (database.blocked) return throwError(() => new Error('Session ended'));
   const cleanup = inject(DeletedAccountCleanup);
   const tokenService = inject(TokenStorageService);
   const authService = inject(AuthService);
 
   const token = tokenService.token() ?? tokenService.user()?.token;
 
-  if (!token) {
-    authService.logout();
+  if (!token || tokenService.isTokenExpired(token)) {
+    void authService.logout(true);
     return throwError(() => new Error('No token'));
   }
 
@@ -47,13 +50,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     takeUntil(cleanup.ended),
+    takeUntil(database.ended),
     catchError((err) => {
       if (err?.status === 401) {
         // fire-and-forget logout
         if (err.headers?.get('X-Account-Deleted') === 'true') {
           void cleanup.finish(false).catch(() => window.location.reload());
         } else {
-          authService.logout();
+          void authService.logout(true);
         }
       }
       return throwError(() => err);

@@ -285,6 +285,24 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
     this.membersError.set(false);
     this.loadError.set('');
 
+    if (this.pendingMode) {
+      this.expenseFacade.getPendingExpense(this.pendingTempId).subscribe({
+        next: (pending) => {
+          if (!pending?.members) {
+            this.loading.set(false);
+            this.loadError.set('Saved member data is unavailable. Reconnect and try again.');
+            return;
+          }
+          this.loadPendingExpenseData(this.currentDraftKey(), pending.members);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.loadError.set('Could not load pending expense.');
+        },
+      });
+      return;
+    }
+
     forkJoin({
       members: this.groupMemberFacade.getGroupMembers(this.groupId),
       group: this.groupFacade.loadGroupOverview(this.groupId),

@@ -1,3 +1,4 @@
+import { deleteDB } from 'idb';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, ReplaySubject } from 'rxjs';
 import { SimpleShareIdbService } from '../../core/services/simpleshare-idb.service';
@@ -23,6 +24,8 @@ export class DeletedAccountCleanup {
   finish(showSuccess: boolean): Promise<void> {
     if (this.finishing) return this.finishing;
 
+    const owner = this.storage.user()?.id;
+    if (owner) localStorage.setItem(pendingKey + '-owner', owner);
     localStorage.setItem(pendingKey, showSuccess ? 'confirmed' : 'revoked');
     this.ended.next();
     this.google.signOut().subscribe({ error: () => {} });
@@ -43,17 +46,9 @@ export class DeletedAccountCleanup {
   }
 
   private async clearAndLeave(): Promise<void> {
-    await firstValueFrom(this.idb.initialize());
-
-    const db = this.idb.db;
-    const stores = Array.from(db.objectStoreNames);
-    const tx = db.transaction(stores, 'readwrite');
-    const clears = stores.map((name) => tx.objectStore(name).clear());
-
-    // Existing transactions run before this clear. Reject any later writes.
-    db.close();
-
-    await Promise.all([...clears, tx.done]);
+    const owner = localStorage.getItem(pendingKey + '-owner');
+    await this.idb.lockAndClearCache();
+    if (owner) await deleteDB(`simpleshare-user-${encodeURIComponent(owner)}`);
 
     if (!(await firstValueFrom(this.storage.clearAll())))
       throw new Error('Session cleanup failed');
@@ -66,6 +61,7 @@ export class DeletedAccountCleanup {
     // A fresh application also discards cached Ionic pages and every in-memory store.
     window.history.replaceState(null, '', new URL('welcome', document.baseURI));
     localStorage.removeItem(pendingKey);
+    localStorage.removeItem(pendingKey + '-owner');
     window.location.reload();
   }
 }

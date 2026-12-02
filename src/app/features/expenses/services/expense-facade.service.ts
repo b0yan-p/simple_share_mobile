@@ -15,7 +15,10 @@ import {
   switchMap,
   tap,
   toArray,
+  finalize,
+  takeUntil,
 } from 'rxjs';
+import { SimpleShareIdbService } from 'src/app/core/services/simpleshare-idb.service';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { ToastService } from 'src/app/core/services/toast.service';
@@ -43,6 +46,8 @@ export class ExpenseFacade {
   private readonly networkService = inject(NetworkService);
   private readonly idb = inject(ExpenseIdbService);
 
+  private readonly database = inject(SimpleShareIdbService);
+  private syncing = false;
   $loadExpenses?: Subscription;
 
   /**
@@ -281,19 +286,27 @@ export class ExpenseFacade {
     groupId: string,
     payload: CreateExpenseRequest,
   ): Observable<{ id: string; queued: boolean; refreshed: boolean }> {
-    if (!this.networkService.isOnline()) {
-      const tempId = payload.clientExpenseId;
-      return this.idb
-        .savePendingExpense({ tempId, groupId, payload, createdAt: new Date().toISOString() })
-        .pipe(map(() => ({ id: tempId, queued: true, refreshed: true })));
-    }
-
-    return this.expenseApi.createExpense(groupId, payload).pipe(
-      concatMap((res) =>
-        this.refreshAfterMutation(groupId).pipe(map((refreshed) => ({ ...res, refreshed }))),
-      ),
-      map((res) => ({ ...res, queued: false })),
-    );
+    return this.idb
+      .savePendingExpense({
+        userId: this.database.userId,
+        tempId: payload.clientExpenseId,
+        groupId,
+        payload,
+        createdAt: new Date().toISOString(),
+      })
+      .pipe(
+        concatMap(() =>
+          this.networkService.isOnline() ? this.syncPendingExpenses() : of(void 0),
+        ),
+        concatMap(() => this.idb.getPendingExpense(payload.clientExpenseId)),
+        concatMap((pending) =>
+          pending
+            ? of({ id: payload.clientExpenseId, queued: true, refreshed: true })
+            : this.refreshAfterMutation(groupId).pipe(
+                map((refreshed) => ({ id: payload.clientExpenseId, queued: false, refreshed })),
+              ),
+        ),
+      );
   }
 
   updateExpense(groupId: string, payload: UpdateExpenseRequest): Observable<boolean> {
@@ -335,6 +348,7 @@ export class ExpenseFacade {
     payload: CreateExpenseRequest,
   ): Observable<void> {
     return this.idb.savePendingExpense({
+      userId: this.database.userId,
       tempId,
       groupId,
       payload,
@@ -372,26 +386,34 @@ export class ExpenseFacade {
   }
 
   syncPendingExpenses(): Observable<void> {
-    return this.idb.getPendingExpenses().pipe(
-      catchError((error) => {
-        console.error('[SYNC] Could not read pending expenses', error);
-        this.toastService.warnToast('Could not read pending expenses on this device.');
-        return of([] as PendingExpense[]);
-      }),
-      switchMap((pending) => {
-        if (!pending.length) return of(void 0);
+    return defer(() => {
+      if (this.syncing || this.database.blocked) return of(void 0);
+      this.syncing = true;
+      return this.idb.getPendingExpenses().pipe(
+        catchError((error) => {
+          console.error('[SYNC] Could not read pending expenses', error);
+          this.toastService.warnToast('Could not read pending expenses on this device.');
+          return of([] as PendingExpense[]);
+        }),
+        switchMap((pending) => {
+          if (!pending.length) return of(void 0);
 
-        return from(pending).pipe(
-          concatMap((item) =>
-            this.expenseApi
-              .createExpense(item.groupId, { ...item.payload, clientExpenseId: item.tempId })
-              .pipe(
+          return from(pending).pipe(
+            concatMap((item) =>
+              this.idb.markAttempted(item.tempId).pipe(
+                concatMap((current) =>
+                  this.expenseApi.createExpense(current.groupId, {
+                    ...current.payload,
+                    clientExpenseId: current.tempId,
+                  }),
+                ),
                 map(() => true),
                 catchError((err) =>
                   this.idb
                     .recordPendingError(
                       item.tempId,
-                      err?.error?.detail ?? 'Failed to sync. Edit or retry.',
+                      err?.error?.detail ?? 'Could not confirm sync. Retry when online.',
+                      [400, 403, 404, 422].includes(err?.status),
                     )
                     .pipe(
                       map(() => false),
@@ -417,26 +439,31 @@ export class ExpenseFacade {
                     : of(false),
                 ),
               ),
-          ),
-          toArray(),
-          tap((results) => {
-            const synced = results.filter(Boolean).length;
-            const failed = results.length - synced;
-            if (synced > 0) {
-              this.toastService.successToast(
-                `${synced} pending expense${synced > 1 ? 's' : ''} synced successfully`,
-              );
-            }
-            if (failed > 0) {
-              this.toastService.errorToast(
-                `Failed to sync ${failed} expense${failed > 1 ? 's' : ''}. Will retry when online.`,
-              );
-            }
-          }),
-          map(() => void 0),
-        );
-      }),
-    );
+            ),
+            toArray(),
+            tap((results) => {
+              const synced = results.filter(Boolean).length;
+              const failed = results.length - synced;
+              if (synced > 0) {
+                this.toastService.successToast(
+                  `${synced} pending expense${synced > 1 ? 's' : ''} synced successfully`,
+                );
+              }
+              if (failed > 0) {
+                this.toastService.errorToast(
+                  `Failed to sync ${failed} expense${failed > 1 ? 's' : ''}. Will retry when online.`,
+                );
+              }
+            }),
+            map(() => void 0),
+          );
+        }),
+        takeUntil(this.database.ended),
+        finalize(() => {
+          this.syncing = false;
+        }),
+      );
+    });
   }
   // #endregion
 

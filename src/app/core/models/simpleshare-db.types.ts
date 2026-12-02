@@ -17,6 +17,10 @@ export interface GroupsCacheEntry {
 }
 
 export interface PendingExpense {
+  userId: string;
+  members?: GroupMember[];
+  group?: GroupOverview;
+  attempted?: boolean;
   tempId: string;
   lastError?: string;
   groupId: string;
