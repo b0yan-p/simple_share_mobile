@@ -5,17 +5,9 @@ import { App, URLOpenListenerEvent } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  filter,
-  forkJoin,
-  switchMap,
-  takeUntil,
-  catchError,
-  of,
-} from 'rxjs';
+import { catchError, combineLatest, filter, forkJoin, of, switchMap, takeUntil } from 'rxjs';
 import { DeletedAccountCleanup } from './auth/services/deleted-account-cleanup.service';
+import { PendingInvitationService } from './auth/services/pending-invitation.service';
 import { TokenStorageService } from './auth/services/token-storage.service';
 import { AppUpdateComponent } from './core/components/app-update/app-update.component';
 import { NetworkService } from './core/services/network.service';
@@ -35,6 +27,7 @@ export class AppComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly session = inject(TokenStorageService);
+  private readonly invitations = inject(PendingInvitationService);
   private readonly token$ = toObservable(this.session.token);
   private readonly online$ = toObservable(this.networkService.isOnline);
 
@@ -90,6 +83,7 @@ export class AppComponent implements OnInit {
   private followDeepLink(url: string): void {
     try {
       const { pathname, search, hash } = new URL(url);
+      this.invitations.remember(pathname);
       if (pathname === '/reset-password') {
         void this.router.navigateByUrl(`${pathname}${hash}`, { skipLocationChange: true });
         return;

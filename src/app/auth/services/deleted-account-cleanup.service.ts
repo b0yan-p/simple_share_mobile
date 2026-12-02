@@ -1,8 +1,9 @@
-import { deleteDB } from 'idb';
 import { inject, Injectable } from '@angular/core';
+import { deleteDB } from 'idb';
 import { firstValueFrom, ReplaySubject } from 'rxjs';
 import { SimpleShareIdbService } from '../../core/services/simpleshare-idb.service';
 import { GoogleAuthService } from './google-auth.service';
+import { PendingInvitationService } from './pending-invitation.service';
 import { TokenStorageService } from './token-storage.service';
 
 const pendingKey = 'account-deletion-cleanup';
@@ -11,6 +12,7 @@ const successKey = 'account-deletion-notice';
 @Injectable({ providedIn: 'root' })
 export class DeletedAccountCleanup {
   private readonly storage = inject(TokenStorageService);
+  private readonly invitations = inject(PendingInvitationService);
   private readonly google = inject(GoogleAuthService);
   private readonly idb = inject(SimpleShareIdbService);
   readonly ended = new ReplaySubject<void>(1);
@@ -56,6 +58,7 @@ export class DeletedAccountCleanup {
     if (localStorage.getItem(pendingKey) === 'confirmed')
       sessionStorage.setItem(successKey, '1');
 
+    this.invitations.clear();
     this.leaving = true;
 
     // A fresh application also discards cached Ionic pages and every in-memory store.

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -22,6 +23,7 @@ import { ToastService } from 'src/app/core/services/toast.service';
 import { GoogleSignInButtonComponent } from 'src/app/shared/components/google-sign-in-button/google-sign-in-button.component';
 import { AuthService } from '../../services/auth.service';
 import { isGoogleSignInCancelled } from '../../services/google-auth.service';
+import { PendingInvitationService } from '../../services/pending-invitation.service';
 
 @Component({
   selector: 'app-login',
@@ -54,7 +56,14 @@ export class LoginComponent {
   readonly passwordVisible = signal(false);
 
   /** Set by authGuard when a protected URL (e.g. an invite link) was blocked. */
-  readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+  private readonly invitations = inject(PendingInvitationService);
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
+  get returnUrl(): string | null {
+    return this.queryParams().get('returnUrl');
+  }
 
   constructor() {
     addIcons({ chevronBackOutline, eyeOffOutline, eyeOutline, lockClosedOutline, mailOutline });
@@ -82,7 +91,9 @@ export class LoginComponent {
   }
 
   goBack() {
-    this.navController.navigateBack('/welcome');
+    void this.navController.navigateBack('/welcome', {
+      queryParams: { returnUrl: this.returnUrl },
+    });
   }
 
   togglePassword() {
@@ -104,8 +115,7 @@ export class LoginComponent {
       .subscribe({
         next: () => {
           this.loading.set(false);
-          // navigateByUrl, not navigate: returnUrl is a whole URL, not a segment.
-          this.router.navigateByUrl(this.returnUrl ?? '/home', { replaceUrl: true });
+          void this.invitations.continueAfterAuth(this.returnUrl);
         },
         error: (err) => {
           this.loading.set(false);
@@ -116,7 +126,7 @@ export class LoginComponent {
           // is only waiting on a confirmation the user may never have received.
           if (this.errorCode(err) === 'email_not_confirmed') {
             this.router.navigate(['check-email'], {
-              queryParams: { email: this.form.getRawValue().email },
+              queryParams: { email: this.form.getRawValue().email, returnUrl: this.returnUrl },
             });
             return;
           }
@@ -151,8 +161,7 @@ export class LoginComponent {
           if (!res) return;
 
           this.googleLoading.set(false);
-          // navigateByUrl, not navigate: returnUrl is a whole URL, not a segment.
-          this.router.navigateByUrl(this.returnUrl ?? '/home', { replaceUrl: true });
+          void this.invitations.continueAfterAuth(this.returnUrl);
         },
         error: (err) => {
           this.googleLoading.set(false);

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -24,6 +25,7 @@ import { GoogleSignInButtonComponent } from 'src/app/shared/components/google-si
 import { PASSWORD_HINT, PASSWORD_PATTERN, passwordsMatch } from '../../password-policy';
 import { AuthService } from '../../services/auth.service';
 import { isGoogleSignInCancelled } from '../../services/google-auth.service';
+import { PendingInvitationService } from '../../services/pending-invitation.service';
 
 const REQUIRED_MESSAGES: Record<string, string> = {
   firstName: 'First name is required.',
@@ -71,7 +73,14 @@ export class RegisterComponent {
   readonly repeatPasswordVisible = signal(false);
 
   /** Set by authGuard when a protected URL (e.g. an invite link) was blocked. */
-  readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+  private readonly invitations = inject(PendingInvitationService);
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
+  get returnUrl(): string | null {
+    return this.queryParams().get('returnUrl');
+  }
 
   constructor() {
     addIcons({
@@ -85,7 +94,9 @@ export class RegisterComponent {
   }
 
   goBack() {
-    this.navController.navigateBack('/welcome');
+    void this.navController.navigateBack('/welcome', {
+      queryParams: { returnUrl: this.returnUrl },
+    });
   }
 
   togglePassword() {
@@ -114,7 +125,7 @@ export class RegisterComponent {
           // Registering no longer signs anyone in, so there is nowhere in the
           // app to go - the account is unusable until the link is followed.
           this.router.navigate(['check-email'], {
-            queryParams: { email: result.email },
+            queryParams: { email: result.email, returnUrl: this.returnUrl },
             replaceUrl: true,
           });
         },
@@ -174,7 +185,7 @@ export class RegisterComponent {
           if (!res) return;
 
           this.googleLoading.set(false);
-          this.router.navigateByUrl(this.returnUrl ?? '/home', { replaceUrl: true });
+          void this.invitations.continueAfterAuth(this.returnUrl);
         },
         error: (err) => {
           this.googleLoading.set(false);

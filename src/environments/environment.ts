@@ -8,8 +8,10 @@ export const environment = {
   // If we have optional update and user says "Later", we will not show the update prompt again for this many hours.
   optionalUpdateCooldownHours: 48,
   baseAPIUrl: 'http://localhost:5169/api',
-  // baseAPIUrl: 'https://api.shareorb.app/api',
   clientUrl: 'http://localhost:4200',
+
+  // baseAPIUrl: 'https://api.shareorb.app/api',
+  // clientUrl: 'https://api.shareorb.app',
 
   // Web OAuth client id - the audience the backend accepts. Not a secret: an
   // idToken is worthless until the backend validates it.

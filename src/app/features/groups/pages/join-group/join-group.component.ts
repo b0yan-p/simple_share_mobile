@@ -1,4 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonButton,
@@ -11,9 +13,10 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { alertCircleOutline, checkmarkCircle, chevronBackOutline } from 'ionicons/icons';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { distinctUntilChanged, map, Subscription } from 'rxjs';
+import { PendingInvitationService } from 'src/app/auth/services/pending-invitation.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { HttpErrorResponse } from '@angular/common/http';
+import { ToastService } from 'src/app/core/services/toast.service';
 import { AvatarComponent } from 'src/app/shared/components/avatar/avatar.component';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
 import { InvitePreview } from '../../models/invite-preview.model';
@@ -48,7 +51,11 @@ export class JoinGroupComponent implements OnInit {
   private groupFacade = inject(GroupFacade);
   private toastService = inject(ToastService);
 
-  readonly token: string = this.route.snapshot.params['token'];
+  private readonly invitations = inject(PendingInvitationService);
+  private readonly destroyRef = inject(DestroyRef);
+  private previewRequest?: Subscription;
+  private joinRequest?: Subscription;
+  token = '';
 
   /**
    * Only known once the preview lands: the link carries a token, and the group
@@ -70,48 +77,81 @@ export class JoinGroupComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadPreview();
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('token') ?? ''),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((token) => {
+        this.joinRequest?.unsubscribe();
+        this.token = token;
+        this.groupId = null;
+        this.preview.set(null);
+        this.joined.set(false);
+        this.joining.set(false);
+        this.alreadyMember.set(false);
+        this.loadPreview();
+      });
   }
 
   loadPreview(): void {
+    this.previewRequest?.unsubscribe();
     this.loading.set(true);
     this.failed.set(false);
     this.failureMessage.set('');
 
-    this.groupService.getInvitePreview(this.token).subscribe({
-      next: (preview) => {
-        this.preview.set(preview);
-        this.groupId = preview.groupId;
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.failed.set(true);
-        this.failureMessage.set(
-          err instanceof HttpErrorResponse && err.status === 404
-            ? 'This invite link is no longer valid, or the group has been removed.'
-            : apiErrorMessage(err, 'Could not load this invitation.'),
-        );
-        this.loading.set(false);
-      },
-    });
+    this.previewRequest = this.groupService
+      .getInvitePreview(this.token)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (preview) => {
+          this.preview.set(preview);
+          this.groupId = preview.groupId;
+          this.loading.set(false);
+        },
+        error: (err) => {
+          if (err instanceof HttpErrorResponse && err.status === 404) {
+            this.invitations.clear(this.token);
+          }
+          this.failed.set(true);
+          this.failureMessage.set(
+            err instanceof HttpErrorResponse && err.status === 404
+              ? 'This invite link is no longer valid, or the group has been removed.'
+              : apiErrorMessage(err, 'Could not load this invitation.'),
+          );
+          this.loading.set(false);
+        },
+      });
   }
 
   join(): void {
     if (this.joining()) return;
     this.joining.set(true);
 
-    this.groupFacade.joinGroup(this.token).subscribe({
-      next: (result) => {
-        this.joining.set(false);
-        this.groupId = result.groupId;
-        this.alreadyMember.set(result.alreadyMember);
-        this.joined.set(true);
-      },
-      error: (err) => {
-        this.joining.set(false);
-        this.toastService.errorToast(apiErrorMessage(err, 'Could not join group.'));
-      },
-    });
+    this.joinRequest = this.groupFacade
+      .joinGroup(this.token)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.invitations.clear(this.token);
+          this.joining.set(false);
+          this.groupId = result.groupId;
+          this.alreadyMember.set(result.alreadyMember);
+          this.joined.set(true);
+        },
+        error: (err) => {
+          if (
+            err instanceof HttpErrorResponse &&
+            err.status === 404 &&
+            ['invite_not_found', 'group_not_found'].includes(err.error?.code)
+          ) {
+            this.invitations.clear(this.token);
+          }
+          this.joining.set(false);
+          this.toastService.errorToast(apiErrorMessage(err, 'Could not join group.'));
+        },
+      });
   }
 
   openGroup(): void {
@@ -121,6 +161,7 @@ export class JoinGroupComponent implements OnInit {
   }
 
   goHome(): void {
+    this.invitations.clear(this.token);
     this.router.navigate(['home']);
   }
 }

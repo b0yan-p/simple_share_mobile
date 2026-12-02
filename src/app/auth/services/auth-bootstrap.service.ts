@@ -1,12 +1,14 @@
 import { inject, Injectable } from '@angular/core';
-import { TokenStorageService } from './token-storage.service';
 import { catchError, forkJoin, map, Observable, of, switchMap, take, tap } from 'rxjs';
+import { PendingInvitationService } from './pending-invitation.service';
+import { TokenStorageService } from './token-storage.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthBootstrapService {
   tokenService = inject(TokenStorageService);
+  private readonly invitations = inject(PendingInvitationService);
 
   private _ready = false;
   get ready() {

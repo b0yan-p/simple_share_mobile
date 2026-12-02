@@ -79,7 +79,10 @@ export class CheckEmailComponent {
   }
 
   goToLogin() {
-    this.router.navigate(['login'], { replaceUrl: true });
+    this.router.navigate(['login'], {
+      queryParams: { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') },
+      replaceUrl: true,
+    });
   }
 
   private errorMessage(err: unknown): string {

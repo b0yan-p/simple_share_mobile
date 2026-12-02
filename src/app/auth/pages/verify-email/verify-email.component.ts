@@ -92,7 +92,10 @@ export class VerifyEmailComponent implements OnInit {
   }
 
   goToLogin() {
-    this.router.navigate(['login'], { replaceUrl: true });
+    this.router.navigate(['login'], {
+      queryParams: { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') },
+      replaceUrl: true,
+    });
   }
 
   /** Same shape as the other auth pages: problem+json carries the readable part in `detail`. */

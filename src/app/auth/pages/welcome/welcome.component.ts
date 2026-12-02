@@ -1,15 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { ToastService } from 'src/app/core/services/toast.service';
 import { GoogleSignInButtonComponent } from 'src/app/shared/components/google-sign-in-button/google-sign-in-button.component';
+import { PendingInvitationService } from '../../services/pending-invitation.service';
 
 import { addIcons } from 'ionicons';
 import { mailOutline, personAddOutline } from 'ionicons/icons';
 import { first } from 'rxjs';
-import { DeletedAccountCleanup } from '../../services/deleted-account-cleanup.service';
 import { AuthService } from '../../services/auth.service';
+import { DeletedAccountCleanup } from '../../services/deleted-account-cleanup.service';
 import { isGoogleSignInCancelled } from '../../services/google-auth.service';
 
 @Component({
@@ -27,7 +29,14 @@ export class WelcomeComponent {
   loading = false;
 
   /** Set by authGuard when a protected URL (e.g. an invite link) was blocked. */
-  readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+  private readonly invitations = inject(PendingInvitationService);
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
+  get returnUrl(): string | null {
+    return this.queryParams().get('returnUrl');
+  }
 
   constructor() {
     if (inject(DeletedAccountCleanup).consumeSuccess()) {
@@ -48,8 +57,7 @@ export class WelcomeComponent {
           if (!res) return;
 
           this.loading = false;
-          // navigateByUrl, not navigate: returnUrl is a whole URL, not a segment.
-          this.router.navigateByUrl(this.returnUrl ?? '/home', { replaceUrl: true });
+          void this.invitations.continueAfterAuth(this.returnUrl);
         },
         error: (err) => {
           this.loading = false;

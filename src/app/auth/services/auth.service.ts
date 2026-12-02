@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { PendingInvitationService } from './pending-invitation.service';
 
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular/standalone';
@@ -27,6 +28,7 @@ export class AuthService {
   private tokenStorage = inject(TokenStorageService);
   private googleAuth = inject(GoogleAuthService);
   private router = inject(Router);
+  private readonly invitations = inject(PendingInvitationService);
 
   private registerAPI = `${environment.baseAPIUrl}/auth/register`;
   private confirmEmailAPI = `${environment.baseAPIUrl}/auth/confirm-email`;
@@ -133,6 +135,7 @@ export class AuthService {
       }
       if (!(await firstValueFrom(this.clearSession())))
         throw new Error('Session cleanup failed');
+      if (!expired) this.invitations.clear();
       window.location.replace(new URL('welcome', document.baseURI).href);
     } catch {
       const alert = await this.alerts.create({
