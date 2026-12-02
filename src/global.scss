@@ -61,6 +61,13 @@
 // Tab bar styles moved to theme/components/_tab-bar.scss
 
 // List container
+// Let rounded item shadows extend beyond Ionic's list paint boundary.
+ion-list:has(> app-list-item),
+ion-list.list-inset:has(> app-list-item) {
+  contain: none;
+  overflow: visible;
+}
+
 .list-container {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,15 @@
 @use './../../../../theme/variables.scss' as c;
 
+:host {
+  display: block;
+}
+
 // List & list item
 ion-item-sliding.rounded-options {
+  border-radius: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--ss-shadow-sm);
+
   & > ion-item-options {
     & > ion-item-option {
       margin-bottom: 8px;
@@ -24,11 +32,7 @@ ion-item-sliding.rounded-options {
   ion-item {
     background-color: var(--ss-surface);
     border-radius: 16px;
-    margin-bottom: 12px;
-
-    box-shadow:
-      0 8px 24px rgba(83, 74, 183, 0.08),
-      0 2px 6px rgba(83, 74, 183, 0.04);
+    --border-radius: 16px;
   }
 }
 
