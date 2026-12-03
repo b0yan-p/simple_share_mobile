@@ -107,6 +107,16 @@ export class RegisterComponent {
     this.repeatPasswordVisible.update((visible) => !visible);
   }
 
+  focusNext(event: Event, input: IonInput): void {
+    event.preventDefault();
+    void input.setFocus();
+  }
+
+  submitFromKeyboard(event: Event): void {
+    event.preventDefault();
+    this.register();
+  }
+
   register() {
     if (this.loading()) return;
 

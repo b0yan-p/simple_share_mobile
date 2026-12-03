@@ -80,7 +80,7 @@ export class GroupItemComponent implements OnInit {
         validators: [Validators.required],
       }),
       name: new FormControl<string>('', [Validators.required]),
-      simplifyDebts: new FormControl<boolean>(false),
+      simplifyDebts: new FormControl<boolean>(true),
     },
     {
       validators: (form) => {

@@ -34,6 +34,7 @@
                 placeholder="First name"
                 aria-label="First name"
                 formControlName="firstName"
+                (keydown.enter)="focusNext($event, lastNameInput)"
               />
             </div>
 
@@ -46,6 +47,7 @@
             <div class="auth-field" [class.is-invalid]="isInvalid('lastName')">
               <ion-icon class="auth-field__icon" name="person-outline" aria-hidden="true" />
               <ion-input
+                #lastNameInput
                 class="auth-field__input"
                 type="text"
                 autocomplete="family-name"
@@ -53,6 +55,7 @@
                 placeholder="Last name"
                 aria-label="Last name"
                 formControlName="lastName"
+                (keydown.enter)="focusNext($event, emailInput)"
               />
             </div>
 
@@ -65,6 +68,7 @@
         <div class="auth-field" [class.is-invalid]="isInvalid('email')">
           <ion-icon class="auth-field__icon" name="mail-outline" aria-hidden="true" />
           <ion-input
+            #emailInput
             class="auth-field__input"
             type="email"
             inputmode="email"
@@ -73,6 +77,7 @@
             placeholder="Email"
             aria-label="Email"
             formControlName="email"
+            (keydown.enter)="focusNext($event, passwordInput)"
           />
         </div>
 
@@ -83,6 +88,7 @@
         <div class="auth-field" [class.is-invalid]="isInvalid('password')">
           <ion-icon class="auth-field__icon" name="lock-closed-outline" aria-hidden="true" />
           <ion-input
+            #passwordInput
             class="auth-field__input"
             [type]="passwordVisible() ? 'text' : 'password'"
             autocomplete="new-password"
@@ -90,6 +96,7 @@
             placeholder="Password"
             aria-label="Password"
             formControlName="password"
+            (keydown.enter)="focusNext($event, repeatPasswordInput)"
           />
 
           <button
@@ -113,6 +120,7 @@
         <div class="auth-field" [class.is-invalid]="isInvalid('repeatPassword')">
           <ion-icon class="auth-field__icon" name="lock-closed-outline" aria-hidden="true" />
           <ion-input
+            #repeatPasswordInput
             class="auth-field__input"
             [type]="repeatPasswordVisible() ? 'text' : 'password'"
             autocomplete="new-password"
@@ -120,6 +128,7 @@
             placeholder="Repeat password"
             aria-label="Repeat password"
             formControlName="repeatPassword"
+            (keydown.enter)="submitFromKeyboard($event)"
           />
 
           <button

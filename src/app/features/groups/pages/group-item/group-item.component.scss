@@ -8,6 +8,10 @@
   gap: 22px;
 }
 
+.field {
+  gap: 4px;
+}
+
 .field-label,
 ion-toggle {
   color: var(--ss-text-heading);
@@ -16,6 +20,7 @@ ion-toggle {
 
 .field-label {
   font-size: 14px;
+  margin-bottom: 0;
 }
 
 .name-row,

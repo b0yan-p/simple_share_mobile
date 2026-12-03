@@ -1,12 +1,13 @@
 :host {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 
 .field-label {
   color: var(--ss-text-heading);
   font-size: 14px;
   font-weight: 600;
+  margin-bottom: 0;
 }
 
 .type-row {
