@@ -10,6 +10,7 @@ import { IonIcon } from '@ionic/angular/standalone';
 })
 export class EmptyStateComponent {
   icon = input<string>('information-circle-outline');
+  iconSrc = input<string>();
   title = input.required<string>();
   subtitle = input<string>();
   actionLabel = input<string>();

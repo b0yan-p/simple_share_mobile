@@ -39,9 +39,11 @@
       @if (networkService.isOnline()) {
         <h2 id="create-group-heading">Ready to split?</h2>
         <p>Create a group to start sharing expenses.</p>
-        <ion-button expand="block" type="button" (click)="openCreateGroup()">
-          Create group
-        </ion-button>
+        @if (hasGroups()) {
+          <ion-button expand="block" type="button" (click)="openCreateGroup()">
+            Create group
+          </ion-button>
+        }
       } @else {
         <h2 id="create-group-heading">You're offline</h2>
         <p>But don't worry,<br />You can still add expense</p>

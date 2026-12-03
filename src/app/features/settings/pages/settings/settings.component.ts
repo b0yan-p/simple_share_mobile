@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AppLauncher } from '@capacitor/app-launcher';
 import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
@@ -46,6 +47,7 @@ type SettingsRow = {
   icon: string;
   danger?: boolean;
   url?: string;
+  route?: string;
 };
 
 type SettingsSection = {
@@ -58,6 +60,7 @@ type SettingsSection = {
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
   imports: [
+    RouterLink,
     AvatarComponent,
     ChangePasswordDialogComponent,
     EditProfileDialogComponent,
@@ -111,7 +114,11 @@ export class SettingsComponent {
           icon: 'document-text-outline',
           url: 'https://shareorb.app/terms/',
         },
-        { label: 'About ShareOrb', icon: 'information-circle-outline' },
+        {
+          label: 'About ShareOrb',
+          icon: 'information-circle-outline',
+          route: '/settings/about',
+        },
       ],
     },
   ]);

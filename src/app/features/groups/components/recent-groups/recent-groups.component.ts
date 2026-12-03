@@ -1,3 +1,4 @@
+import { CreateFirstGroupCardComponent } from '../create-first-group-card/create-first-group-card.component';
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonButton, IonList, IonSpinner } from '@ionic/angular/standalone';
@@ -13,7 +14,14 @@ import { GroupFacade } from '../../services/group-facade.service';
   selector: 'app-recent-groups',
   templateUrl: './recent-groups.component.html',
   styleUrls: ['./recent-groups.component.scss'],
-  imports: [IonList, IonButton, IonSpinner, ListItemComponent, EmptyStateComponent],
+  imports: [
+    CreateFirstGroupCardComponent,
+    IonList,
+    IonButton,
+    IonSpinner,
+    ListItemComponent,
+    EmptyStateComponent,
+  ],
 })
 export class RecentGroupsComponent {
   router = inject(Router);

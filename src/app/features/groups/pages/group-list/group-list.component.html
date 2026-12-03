@@ -45,13 +45,7 @@
   } @else if (loading()) {
     <div class="ion-text-center ion-padding" role="status"><ion-spinner name="crescent" /></div>
   } @else {
-    <app-empty-state
-      icon="people-outline"
-      title="No groups yet"
-      subtitle="Create your first group to start sharing expenses."
-      actionLabel="Create group"
-      (action)="router.navigate(['groups', 'new'])"
-    />
+    <app-create-first-group-card class="first-group-card" />
   }
 
   @if (network.isOnline() && paginator.pageError()) {

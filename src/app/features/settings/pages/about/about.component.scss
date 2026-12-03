@@ -1,0 +1,169 @@
+ion-toolbar,
+ion-content {
+  --background: var(--ss-bg);
+}
+
+.about-body {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  max-width: 540px;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: 30px 20px calc(16px + var(--ion-safe-area-bottom, 0px));
+  color: var(--ss-header-color);
+  text-align: center;
+}
+
+.brand-logo {
+  display: block;
+  width: min(44%, 160px);
+  height: auto;
+  margin: 0 auto 12px;
+  filter: drop-shadow(0 12px 12px var(--ss-primary-subtle));
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.75rem, 12vw, 3.5rem);
+  color: var(--ss-header-color);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.version {
+  margin: 8px 0 0;
+  color: var(--ss-text);
+  font-size: 1rem;
+}
+
+.intro {
+  margin: 32px auto 28px;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.125rem, 4.8vw, 1.375rem);
+    color: var(--ss-header-color);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  h2 span {
+    color: var(--ss-primary);
+  }
+
+  p {
+    max-width: 440px;
+    margin: 16px auto 0;
+    color: var(--ss-text);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+.about-actions {
+  overflow: hidden;
+  margin: 0;
+  padding: 2px 16px;
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-xl);
+  background: var(--ss-surface);
+  box-shadow: var(--ss-shadow-md);
+  text-align: start;
+
+  ion-item {
+    --background: var(--ss-surface);
+    --min-height: 68px;
+    --padding-start: 0;
+    --inner-padding-end: 2px;
+    --border-color: var(--ss-border);
+    --color: var(--ss-header-color);
+    font-size: 1rem;
+  }
+
+  span {
+    padding-block: 12px;
+  }
+}
+
+.action-icon {
+  box-sizing: content-box;
+  flex: none;
+  margin-inline-end: 16px;
+  padding: 10px;
+  border-radius: 13px;
+  background: var(--ss-primary-subtle);
+  color: var(--ss-primary);
+  font-size: 25px;
+}
+
+.action-arrow {
+  flex: none;
+  margin-inline-start: 8px;
+  color: var(--ss-primary);
+  font-size: 22px;
+}
+
+.external-arrow {
+  transform: rotate(45deg);
+}
+
+footer {
+  margin-top: 32px;
+  color: var(--ss-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+ion-toolbar {
+  --color: var(--ss-header-color);
+}
+
+ion-back-button {
+  --color: var(--ss-primary);
+}
+
+h1 span {
+  color: var(--ss-primary);
+}
+
+.orbital-background {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+
+  .orbit {
+    stroke: var(--ss-primary);
+    stroke-width: 1;
+    opacity: 0.12;
+  }
+
+  .orbit-secondary {
+    opacity: 0.07;
+  }
+
+  .planet {
+    fill: var(--ss-primary);
+    opacity: 0.08;
+  }
+
+  .moon {
+    fill: var(--ss-positive);
+    opacity: 0.16;
+  }
+
+  .stardust,
+  .sparkle {
+    fill: var(--ss-primary);
+    opacity: 0.22;
+  }
+}

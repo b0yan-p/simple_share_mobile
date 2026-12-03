@@ -1,3 +1,4 @@
+import { CreateFirstGroupCardComponent } from '../../components/create-first-group-card/create-first-group-card.component';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import {
@@ -34,6 +35,7 @@ import { GroupPaginatorService } from '../../services/group-paginator.service';
   templateUrl: './group-list.component.html',
   styleUrls: ['./group-list.component.scss'],
   imports: [
+    CreateFirstGroupCardComponent,
     IonList,
     IonIcon,
     IonFabButton,

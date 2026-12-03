@@ -39,12 +39,6 @@
       subtitle="No saved groups on this device yet. Reconnect to load them."
     />
   } @else {
-    <app-empty-state
-      icon="people-outline"
-      title="No groups yet"
-      subtitle="Create your first group to start sharing expenses."
-      actionLabel="Create group"
-      (action)="router.navigate(['groups', 'new'])"
-    />
+    <app-create-first-group-card />
   }
 </div>

@@ -1,0 +1,119 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/settings" text="" aria-label="Back to settings" />
+    </ion-buttons>
+    <ion-title>About</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="about-body">
+    <svg
+      class="orbital-background"
+      viewBox="0 0 540 600"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <ellipse
+        class="orbit"
+        cx="270"
+        cy="145"
+        rx="290"
+        ry="95"
+        transform="rotate(-25 270 145)"
+      />
+      <ellipse
+        class="orbit orbit-secondary"
+        cx="270"
+        cy="145"
+        rx="245"
+        ry="135"
+        transform="rotate(30 270 145)"
+      />
+      <circle class="planet" cx="65" cy="150" r="17" />
+      <circle class="moon" cx="460" cy="215" r="9" />
+      <circle class="stardust" cx="115" cy="55" r="3" />
+      <circle class="stardust" cx="420" cy="85" r="4" />
+      <circle class="stardust" cx="65" cy="330" r="3" />
+      <path
+        class="sparkle"
+        d="M440 310Q440 325 425 325Q440 325 440 340Q440 325 455 325Q440 325 440 310Z"
+      />
+      <path
+        class="sparkle"
+        d="M90 225Q90 235 80 235Q90 235 90 245Q90 235 100 235Q90 235 90 225Z"
+      />
+    </svg>
+    <section class="brand" aria-labelledby="about-brand">
+      <img class="brand-logo" src="assets/images/logo.png" alt="" width="1123" height="885" />
+      <h1 id="about-brand">Share<span>Orb</span></h1>
+      <p class="version">Version {{ appVersion }}</p>
+    </section>
+
+    <section class="intro" aria-labelledby="about-tagline">
+      <h2 id="about-tagline">Split expenses. <span>Not</span> friendships.</h2>
+      <p>
+        ShareOrb makes managing shared expenses simple and stress-free, so you can focus on the
+        moments that matter.
+      </p>
+    </section>
+
+    <ion-list class="about-actions" aria-label="About ShareOrb links">
+      <ion-item [button]="true" [detail]="false" lines="inset" (click)="openWebsite()">
+        <ion-icon slot="start" class="action-icon" name="globe-outline" aria-hidden="true" />
+        <span>Visit our website</span>
+        <ion-icon
+          slot="end"
+          class="action-arrow external-arrow"
+          name="arrow-up-outline"
+          aria-hidden="true"
+        />
+      </ion-item>
+      <ion-item
+        [button]="true"
+        [detail]="false"
+        lines="inset"
+        (click)="helpFeedbackSheet.open()"
+      >
+        <ion-icon
+          slot="start"
+          class="action-icon"
+          name="chatbubble-outline"
+          aria-hidden="true"
+        />
+        <span>Share your feedback</span>
+        <ion-icon
+          slot="end"
+          class="action-arrow"
+          name="chevron-forward-outline"
+          aria-hidden="true"
+        />
+      </ion-item>
+      <ion-item
+        [button]="true"
+        [detail]="false"
+        [disabled]="sharing()"
+        lines="none"
+        (click)="shareApp()"
+      >
+        <ion-icon slot="start" class="action-icon" name="heart-outline" aria-hidden="true" />
+        <span>Share with friends</span>
+        <ion-icon
+          slot="end"
+          class="action-arrow"
+          name="share-social-outline"
+          aria-hidden="true"
+        />
+      </ion-item>
+    </ion-list>
+
+    <footer>
+      <p>Made for people, not spreadsheets.</p>
+      <p>© {{ year }} ShareOrb</p>
+    </footer>
+  </main>
+</ion-content>
+
+<app-help-feedback-sheet #helpFeedbackSheet />

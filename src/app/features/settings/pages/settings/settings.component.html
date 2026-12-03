@@ -63,7 +63,13 @@
         <ion-list class="settings-list">
           @for (row of section.rows; track row.label; let last = $last) {
             <ion-item
-              [button]="section.title === 'Account' || row.label === 'Help & Feedback' || !!row.url"
+              [button]="
+                section.title === 'Account' ||
+                row.label === 'Help & Feedback' ||
+                !!row.url ||
+                !!row.route
+              "
+              [routerLink]="row.route"
               [detail]="false"
               (click)="
                 row.label === 'Change password'

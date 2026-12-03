@@ -41,6 +41,10 @@ export class HomeComponent implements OnInit, ViewWillEnter {
   private router = inject(Router);
   protected networkService = inject(NetworkService);
 
+  protected readonly hasGroups = computed(
+    () => this.groupFacade.recentStore.items().length > 0,
+  );
+
   firstName = computed(() => this.tokenStorage.user()?.firstName?.trim() ?? '');
 
   ngOnInit() {

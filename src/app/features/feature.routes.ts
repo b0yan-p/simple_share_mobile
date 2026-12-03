@@ -124,6 +124,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'settings/about',
+        loadComponent: () =>
+          import('./settings/pages/about/about.component').then((m) => m.AboutComponent),
+      },
+      {
         path: 'settings',
         canDeactivate: [(page: SettingsComponent) => page.canLeave()],
         loadComponent: () =>

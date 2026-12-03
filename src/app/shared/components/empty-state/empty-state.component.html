@@ -3,7 +3,7 @@
     <img [ngStyle]="{ width: imgWidth() }" [src]="imgSrc()" alt="Empty state image" />
   } @else {
     <div class="empty-state__icon">
-      <ion-icon [name]="icon()" />
+      <ion-icon [name]="iconSrc() ? undefined : icon()" [src]="iconSrc()" aria-hidden="true" />
     </div>
   }
   <span class="empty-state__title">{{ title() }}</span>
