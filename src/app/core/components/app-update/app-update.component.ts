@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { AppLauncher } from '@capacitor/app-launcher';
 import { IonButton, IonModal } from '@ionic/angular/standalone';
 import { environment } from '../../../../environments/environment';
@@ -24,6 +24,15 @@ export class AppUpdateComponent {
   readonly required = computed(() => this.updates.status() === AppUpdateStatus.Required);
   readonly opening = signal(false);
   readonly error = signal('');
+
+  @HostListener('document:ionBackButton', ['$event'])
+  protectRequiredUpdate(event: Event): void {
+    if (this.required() && event instanceof CustomEvent) {
+      // Ionic skips the modal back handler when backdropDismiss is false.
+      // Consume Back before overlays (100) and navigation (0) can handle it.
+      event.detail.register(101, () => {});
+    }
+  }
 
   readonly isOpen = computed(() => {
     const state = this.updates.state();
