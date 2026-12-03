@@ -14,8 +14,15 @@
           class="c-light"
           [class.font-w-500]="titleWeight() === 'bold'"
           [class.font-w-400]="titleWeight() === 'regular'"
-          >{{ title() }}</span
         >
+          @if (titleParts(); as parts) {
+            @for (part of parts; track $index) {
+              <span [class.font-w-700]="part.bold">{{ part.text }}</span>
+            }
+          } @else {
+            {{ title() }}
+          }
+        </span>
         @if (description()) {
           <small [class]="descriptionColor()">{{ description() }}</small>
         }
@@ -42,11 +49,11 @@
 
 <!-- Delete alert -->
 @if (showDelete()) {
-<ion-alert
-  [isOpen]="isAlertOpen"
-  header="Delete '{{ title() }}'"
-  message="Are you sure you want to delete '{{ title() }}'"
-  [buttons]="alertButtons"
-  (didDismiss)="openDeleteAlert($event, false)"
-/>
+  <ion-alert
+    [isOpen]="isAlertOpen"
+    header="Delete '{{ title() }}'"
+    message="Are you sure you want to delete '{{ title() }}'"
+    [buttons]="alertButtons"
+    (didDismiss)="openDeleteAlert($event, false)"
+  />
 }

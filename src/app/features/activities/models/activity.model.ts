@@ -16,8 +16,14 @@ export interface ActivityListItem {
   id: string;
   createdAt: string;
   title: string;
+  titleParts: ActivityTitlePart[];
   description: string;
   details: Activity;
+}
+
+export interface ActivityTitlePart {
+  text: string;
+  bold: boolean;
 }
 
 export enum ActivityType {

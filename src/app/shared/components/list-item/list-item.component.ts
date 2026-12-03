@@ -31,6 +31,7 @@ export class ListItemComponent {
   id = input<string | number | null | undefined>();
   navigatePath = input<string[] | undefined>();
   title = input.required<string>();
+  titleParts = input<readonly { text: string; bold: boolean }[]>();
   description = input<string>();
   meta = input<string>();
   showChevron = input<boolean>(true);
