@@ -173,13 +173,13 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
     return control.invalid && (control.touched || control.dirty);
   });
 
-  readonly saveLabel = computed(() =>
-    this.pendingMode ? 'Update Pending' : this.editMode ? 'Update Expense' : 'Save Expense',
-  );
+  get saveLabel(): string {
+    return this.pendingMode ? 'Update Pending' : this.editMode ? 'Update Expense' : 'Save Expense';
+  }
 
-  readonly title = computed(() =>
-    this.pendingMode ? 'Edit Pending' : this.editMode ? 'Edit Expense' : 'Add Expense',
-  );
+  get title(): string {
+    return this.pendingMode ? 'Edit Pending' : this.editMode ? 'Edit Expense' : 'Add Expense';
+  }
 
   constructor() {
     addIcons({

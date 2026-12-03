@@ -4,7 +4,7 @@
       <ion-back-button [defaultHref]="'groups/' + groupId + '/details'" size="small" />
     </ion-buttons>
 
-    <ion-title>{{ title() }}</ion-title>
+    <ion-title>{{ title }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -235,7 +235,7 @@
         <ion-spinner name="crescent" aria-hidden="true" />
         <span class="cta-button__label">Saving…</span>
       } @else {
-        {{ saveLabel() }}
+        {{ saveLabel }}
       }
     </ion-button>
   }

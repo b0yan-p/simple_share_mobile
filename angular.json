@@ -34,8 +34,6 @@
               }
             ],
             "styles": [
-              "@fontsource/roboto/400.css",
-              "@fontsource/roboto/500.css",
               "src/global.scss",
               "src/theme/variables.scss"
             ],

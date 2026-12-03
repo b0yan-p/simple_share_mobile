@@ -61,8 +61,7 @@ small {
 }
 
 // ─── Amount / numeric display ─────────────────────────────────────────────────
-// font-variant-numeric: tabular-nums ensures numbers are same width —
-// prevents layout shifts when balance values change.
+// Tabular numerals are set globally so every financial amount has equal-width digits.
 
 .amount-hero {
   font-size: 40px;

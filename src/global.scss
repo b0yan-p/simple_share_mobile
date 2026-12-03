@@ -56,6 +56,11 @@
   box-sizing: border-box;
 }
 
+:root {
+  --ion-font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
 // Typography styles moved to theme/components/_typography.scss
 
 // Tab bar styles moved to theme/components/_tab-bar.scss
