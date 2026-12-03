@@ -21,9 +21,10 @@
     }
   </span>
   @if (!compact() && disabled()) {
-    <span class="locked-badge"
-      ><ion-icon name="lock-closed-outline" aria-hidden="true" />Locked</span
-    >
+    <span class="locked-badge">
+      <ion-icon name="lock-closed-outline" aria-hidden="true" />
+      Locked
+    </span>
   } @else {
     <ion-icon
       [name]="compact() ? 'chevron-down-outline' : 'chevron-forward-outline'"
