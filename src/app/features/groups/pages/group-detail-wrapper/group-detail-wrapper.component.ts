@@ -1,4 +1,3 @@
-import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { AsyncPipe } from '@angular/common';
 import {
   Component,
@@ -10,7 +9,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationCancel,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterModule,
+} from '@angular/router';
 import {
   IonBackButton,
   IonButton,
@@ -30,6 +36,7 @@ import {
   IonTitle,
   IonToolbar,
   ModalController,
+  NavController,
   ViewWillEnter,
   ViewWillLeave,
 } from '@ionic/angular/standalone';
@@ -46,12 +53,13 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
+import { NetworkService } from 'src/app/core/services/network.service';
 import { ExpenseListComponent } from 'src/app/features/expenses/components/expense-list/expense-list.component';
 import { ExpenseFacade } from 'src/app/features/expenses/services/expense-facade.service';
-import { OfflineWarningComponent } from 'src/app/shared/components/offline-warning/offline-warning.component';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
+import { OfflineWarningComponent } from 'src/app/shared/components/offline-warning/offline-warning.component';
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { RefreshDirective } from 'src/app/shared/directives/refresher.directive';
 import { runAndSettle } from 'src/app/shared/utils/settle.helper';
 import { AddMemberModalComponent } from '../../components/add-member-modal/add-member-modal.component';
@@ -69,6 +77,7 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
 
 @Component({
   selector: 'app-group-detail-wrapper',
+  host: { '[class.leaving-group-cover]': 'leavingGroupCover()' },
   templateUrl: './group-detail-wrapper.component.html',
   styleUrls: ['./group-detail-wrapper.component.scss'],
   standalone: true,
@@ -105,6 +114,7 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
 export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewWillLeave {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private navController = inject(NavController);
   private groupFacade = inject(GroupFacade);
   private groupMemberFacade = inject(GroupMemberFacade);
   private expenseFacade = inject(ExpenseFacade);
@@ -114,6 +124,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
   protected networkService = inject(NetworkService);
   protected readonly failedCoverUrl = signal('');
   protected readonly coverActive = signal(true);
+  protected readonly leavingGroupCover = signal(false);
   readonly shellLoading = signal(true);
   readonly shellError = signal<string | null>(null);
   readonly membersError = signal<string | null>(null);
@@ -196,6 +207,12 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
   );
 
   constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationStart) this.leavingGroupCover.set(true);
+      if (event instanceof NavigationCancel || event instanceof NavigationError)
+        this.leavingGroupCover.set(false);
+    });
+
     this.groupFacade.groupUpdated$.pipe(takeUntilDestroyed()).subscribe((groupId) => {
       if (groupId === this.route.snapshot.params['id']) this.refreshOverview();
     });
@@ -248,6 +265,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   /** Re-entering from a pushed page (expense detail) — go back to where we were. */
   ionViewWillEnter(): void {
+    this.leavingGroupCover.set(false);
     this.coverActive.set(true);
     this.restoreScroll(this.store.scrollTop());
   }
@@ -327,7 +345,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   /** The group form doubles as the edit screen — same route the list uses. */
   navigateToEdit(): void {
-    void this.router.navigate(['groups', this.route.snapshot.params['id']]);
+    void this.navController.navigateForward(['groups', this.route.snapshot.params['id']]);
   }
 
   /**

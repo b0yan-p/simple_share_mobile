@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import {
   IonIcon,
   IonLabel,
@@ -32,7 +32,18 @@ import { TabItem, TabItems } from '../tab-items.model';
 })
 export class LayoutWrapperComponent {
   readonly uiService = inject(UiService);
+  private readonly router = inject(Router);
   tabItems: TabItem[] = TabItems;
+
+  onTabButtonClick(event: CustomEvent, tab: string): void {
+    if (tab !== 'groups') return;
+
+    const path = this.router.url.split(/[?#]/, 1)[0].split('/');
+    if (path[1] === 'groups' && path[2] && path[3] === 'expenses') {
+      event.stopPropagation();
+      void this.router.navigate(['groups', decodeURIComponent(path[2]), 'details']);
+    }
+  }
 
   constructor() {
     addIcons({

@@ -42,6 +42,7 @@ export class ListItemComponent {
 
   // actions
   disableSwipeActions = input<boolean>(false);
+  disabled = input<boolean>(false);
   showDelete = input<boolean>(true);
 
   // events
@@ -73,6 +74,8 @@ export class ListItemComponent {
   }
 
   navigate() {
+    if (this.disabled()) return;
+
     if (!!this.navigatePath()) {
       this.router.navigate(this.navigatePath()!);
       return;

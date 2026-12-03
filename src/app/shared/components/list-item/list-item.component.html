@@ -1,7 +1,7 @@
-<ion-item-sliding class="rounded-options" [disabled]="disableSwipeActions()">
+<ion-item-sliding class="rounded-options" [disabled]="disableSwipeActions() || disabled()">
   <ion-item
-    button
-    [detail]="showChevron()"
+    [button]="!disabled()"
+    [detail]="!disabled() && showChevron()"
     class="list-item-inner"
     lines="none"
     (click)="navigate()"

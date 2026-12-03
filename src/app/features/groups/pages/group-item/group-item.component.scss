@@ -1,3 +1,13 @@
+:host {
+  ion-header {
+    background: var(--ion-background-color);
+
+    ion-toolbar {
+      --background: var(--ion-background-color);
+    }
+  }
+}
+
 .group-form,
 .field {
   display: grid;

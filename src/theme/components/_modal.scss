@@ -67,12 +67,17 @@ ion-modal.modal-fullscreen {
     --padding-start: 8px;
     --padding-end: 8px;
 
+    & ion-icon {
+      color: var(--ss-header-color);
+      font-size: 24px;
+    }
+
     ion-title {
       padding-inline: 0;
-      font-size: 22px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 500;
       letter-spacing: -0.3px;
-      color: c.$text-light;
+      color: var(--ss-header-color);
     }
   }
 }

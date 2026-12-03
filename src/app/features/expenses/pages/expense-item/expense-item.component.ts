@@ -174,11 +174,15 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
   });
 
   get saveLabel(): string {
-    return this.pendingMode ? 'Update Pending' : this.editMode ? 'Update Expense' : 'Save Expense';
+    return this.pendingMode
+      ? 'Update Pending'
+      : this.editMode
+        ? 'Update expense'
+        : 'Save expense';
   }
 
   get title(): string {
-    return this.pendingMode ? 'Edit Pending' : this.editMode ? 'Edit Expense' : 'Add Expense';
+    return this.pendingMode ? 'Edit Pending' : this.editMode ? 'Edit expense' : 'Add expense';
   }
 
   constructor() {
