@@ -142,19 +142,18 @@
           }
         }
       </div>
-
-      @if (
-        (store.activeTab() === 'overview' && group.memberCount > 1) ||
-        store.activeTab() === 'expenses'
-      ) {
-        <ion-button
-          color="primary"
-          class="add-expense"
-          [routerLink]="['..', 'expenses', 'new']"
-        >
-          <span>Add expense</span>
-        </ion-button>
-      }
     </div>
+  }
+
+  @if (
+    group &&
+    ((store.activeTab() === 'overview' && group.memberCount > 1) ||
+      store.activeTab() === 'expenses')
+  ) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="add-expense-fab">
+      <ion-button color="primary" class="add-expense" [routerLink]="['..', 'expenses', 'new']">
+        <span>Add expense</span>
+      </ion-button>
+    </ion-fab>
   }
 </ion-content>

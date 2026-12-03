@@ -11,10 +11,13 @@
     width: calc(100% - 24px);
   }
 
-  .add-expense {
-    position: fixed;
+  .add-expense-fab {
     right: 24px;
     bottom: 24px;
+  }
+
+  .add-expense {
+    margin: 0;
   }
 
   .tab-segment ion-segment-button {
