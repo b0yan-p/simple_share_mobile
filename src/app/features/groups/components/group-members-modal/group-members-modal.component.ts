@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { Component, computed, inject, Input, OnInit, signal } from '@angular/core';
 import {
   IonButton,
@@ -9,7 +10,6 @@ import {
   IonList,
   IonRefresher,
   IonRefresherContent,
-  IonSpinner,
   IonTitle,
   IonToolbar,
   ModalController,
@@ -34,6 +34,7 @@ import { MemberActionsSheetComponent } from '../member-actions-sheet/member-acti
   styleUrls: ['./group-members-modal.component.scss'],
   standalone: true,
   imports: [
+    OrbLoaderComponent,
     AvatarComponent,
     ChipComponent,
     IonHeader,
@@ -45,7 +46,6 @@ import { MemberActionsSheetComponent } from '../member-actions-sheet/member-acti
     IonIcon,
     IonList,
     IonItem,
-    IonSpinner,
     IonRefresher,
     IonRefresherContent,
     RefreshDirective,

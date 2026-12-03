@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,6 +34,7 @@ import { GroupService } from '../../services/group.service';
   styleUrls: ['./join-group.component.scss'],
   standalone: true,
   imports: [
+    OrbLoaderComponent,
     AvatarComponent,
     EmptyStateComponent,
     IonHeader,

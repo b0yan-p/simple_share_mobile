@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,7 +14,6 @@ import {
   IonLabel,
   IonList,
   IonPopover,
-  IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
@@ -32,6 +32,7 @@ import { ExpenseService } from '../../services/expense.service';
   templateUrl: './expense-detail.component.html',
   styleUrls: ['./expense-detail.component.scss'],
   imports: [
+    OrbLoaderComponent,
     DatePipe,
     DecimalPipe,
     AvatarComponent,
@@ -48,7 +49,6 @@ import { ExpenseService } from '../../services/expense.service';
     IonLabel,
     IonList,
     IonPopover,
-    IonSpinner,
     IonAlert,
   ],
 })

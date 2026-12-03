@@ -1,6 +1,7 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { Component, inject, Input, OnInit, output, signal } from '@angular/core';
 import { Share } from '@capacitor/share';
-import { IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonIcon } from '@ionic/angular/standalone';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { addIcons } from 'ionicons';
 import {
@@ -24,7 +25,7 @@ import { environment } from 'src/environments/environment';
   templateUrl: './invite-view.component.html',
   styleUrls: ['./invite-view.component.scss'],
   standalone: true,
-  imports: [IonButton, IonIcon, IonSpinner, QRCodeComponent],
+  imports: [OrbLoaderComponent, IonButton, IonIcon, QRCodeComponent],
 })
 export class InviteViewComponent implements OnInit {
   @Input({ required: true }) groupId!: string;

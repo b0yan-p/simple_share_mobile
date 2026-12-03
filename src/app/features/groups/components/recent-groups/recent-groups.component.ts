@@ -1,7 +1,8 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { CreateFirstGroupCardComponent } from '../create-first-group-card/create-first-group-card.component';
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonButton, IonList, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonList } from '@ionic/angular/standalone';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { ToastService } from 'src/app/core/services/toast.service';
@@ -15,10 +16,10 @@ import { GroupFacade } from '../../services/group-facade.service';
   templateUrl: './recent-groups.component.html',
   styleUrls: ['./recent-groups.component.scss'],
   imports: [
+    OrbLoaderComponent,
     CreateFirstGroupCardComponent,
     IonList,
     IonButton,
-    IonSpinner,
     ListItemComponent,
     EmptyStateComponent,
   ],

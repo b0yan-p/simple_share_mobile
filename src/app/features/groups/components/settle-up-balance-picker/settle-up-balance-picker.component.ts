@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, Input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,7 +8,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonSpinner,
   IonToolbar,
   ModalController,
 } from '@ionic/angular/standalone';
@@ -28,6 +28,7 @@ import { SettleUpModalComponent } from '../settle-up-modal/settle-up-modal.compo
   selector: 'app-settle-up-balance-picker',
   standalone: true,
   imports: [
+    OrbLoaderComponent,
     AvatarComponent,
     DecimalPipe,
     IonButton,
@@ -35,7 +36,6 @@ import { SettleUpModalComponent } from '../settle-up-modal/settle-up-modal.compo
     IonContent,
     IonHeader,
     IonIcon,
-    IonSpinner,
     IonToolbar,
     SettleUpModalComponent,
   ],

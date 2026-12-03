@@ -1,9 +1,17 @@
-<img
-  class="cover"
-  [src]="coverImageUrl()"
-  alt=""
-  (error)="coverImageError.emit(coverImageUrl())"
-/>
+<div class="cover" [class.is-loading]="coverStatus() === 'loading' && active()">
+  @if (coverStatus() === 'loading' && active()) {
+    <app-orb-loader class="cover-loader" />
+  }
+  <img
+    #coverImage
+    [src]="coverImageUrl()"
+    [class.is-visible]="coverStatus() === 'loaded'"
+    [class.is-immediate]="coverIsCached()"
+    alt=""
+    (load)="onCoverLoad($event)"
+    (error)="onCoverError($event)"
+  />
+</div>
 <div class="group-card">
   <strong>{{ group().name }}</strong>
   <span>{{ groupTypeTitle() }}</span>

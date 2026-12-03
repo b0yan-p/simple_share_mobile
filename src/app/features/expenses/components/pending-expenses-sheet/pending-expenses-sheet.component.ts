@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, Input, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -8,7 +9,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonSpinner,
   IonTitle,
   IonToolbar,
   ModalController,
@@ -23,6 +23,7 @@ import { ToastService } from 'src/app/core/services/toast.service';
   templateUrl: './pending-expenses-sheet.component.html',
   styleUrls: ['./pending-expenses-sheet.component.scss'],
   imports: [
+    OrbLoaderComponent,
     DatePipe,
     DecimalPipe,
     IonHeader,
@@ -31,7 +32,6 @@ import { ToastService } from 'src/app/core/services/toast.service';
     IonButton,
     IonContent,
     IonIcon,
-    IonSpinner,
     EmptyStateComponent,
     IonTitle,
   ],

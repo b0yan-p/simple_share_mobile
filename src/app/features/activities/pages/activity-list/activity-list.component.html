@@ -26,7 +26,7 @@
       }
     </ion-list>
   } @else if (network.isOnline() && service.listLoading()) {
-    <div class="ion-text-center ion-padding" role="status"><ion-spinner name="crescent" /></div>
+    <div class="ion-text-center ion-padding" role="status"><app-orb-loader /></div>
   } @else if (network.isOnline() && service.listError()) {
     <app-empty-state
       icon="alert-circle-outline"

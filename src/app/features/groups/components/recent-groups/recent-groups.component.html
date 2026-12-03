@@ -31,7 +31,7 @@
       (action)="facade.loadRecentGroups()"
     />
   } @else if (loading()) {
-    <div class="ion-text-center ion-padding" role="status"><ion-spinner name="crescent" /></div>
+    <div class="ion-text-center ion-padding" role="status"><app-orb-loader /></div>
   } @else if (!network.isOnline()) {
     <app-empty-state
       icon="cloud-offline-outline"

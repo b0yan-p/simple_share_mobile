@@ -73,6 +73,7 @@
     <app-group-overview-header
       #cover
       [coverImageUrl]="coverImageUrl"
+      [active]="coverActive()"
       [members]="members"
       [group]="group"
       (coverImageError)="$event === coverImage?.src && failedCoverUrl.set($event)"
@@ -88,7 +89,7 @@
       />
     }
   } @else if (shellLoading()) {
-    <div class="ion-text-center ion-padding" role="status"><ion-spinner name="crescent" /></div>
+    <div class="ion-text-center ion-padding" role="status"><app-orb-loader /></div>
   } @else {
     <app-empty-state
       icon="alert-circle-outline"

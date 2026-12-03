@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { AsyncPipe } from '@angular/common';
 import {
   Component,
@@ -25,7 +26,6 @@ import {
   IonRefresherContent,
   IonSegment,
   IonSegmentButton,
-  IonSpinner,
   IonTitle,
   IonToolbar,
   ModalController,
@@ -72,6 +72,7 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
   styleUrls: ['./group-detail-wrapper.component.scss'],
   standalone: true,
   imports: [
+    OrbLoaderComponent,
     AsyncPipe,
     RouterModule,
     IonHeader,
@@ -84,7 +85,6 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
     IonContent,
     IonSegment,
     IonSegmentButton,
-    IonSpinner,
     IonLabel,
     IonList,
     IonItem,
@@ -111,6 +111,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
   readonly store = inject(GroupDetailStore);
   protected networkService = inject(NetworkService);
   protected readonly failedCoverUrl = signal('');
+  protected readonly coverActive = signal(true);
   readonly shellLoading = signal(true);
   readonly shellError = signal<string | null>(null);
   readonly membersError = signal<string | null>(null);
@@ -245,10 +246,12 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   /** Re-entering from a pushed page (expense detail) — go back to where we were. */
   ionViewWillEnter(): void {
+    this.coverActive.set(true);
     this.restoreScroll(this.store.scrollTop());
   }
 
   ionViewWillLeave(): void {
+    this.coverActive.set(false);
     if (this.scrollEl) this.store.scrollTop.set(this.scrollEl.scrollTop);
   }
 

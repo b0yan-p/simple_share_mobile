@@ -14,7 +14,7 @@
   }
   @if (service.loading()) {
     <div class="loading-state">
-      <ion-spinner name="crescent" />
+      <app-orb-loader />
     </div>
   } @else if (service.error() && service.items().length === 0 && network.isOnline()) {
     <app-empty-state

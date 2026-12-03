@@ -39,7 +39,7 @@
 <ion-content class="ion-padding">
   @if (loading()) {
     <div class="loading-state">
-      <ion-spinner name="crescent" color="primary" />
+      <app-orb-loader />
     </div>
   }
   @if (expense(); as exp) {

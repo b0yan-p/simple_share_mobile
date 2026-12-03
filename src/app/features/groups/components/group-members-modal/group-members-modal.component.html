@@ -36,7 +36,7 @@
 
     @if (loading()) {
       <div class="state-msg">
-        <ion-spinner name="crescent" />
+        <app-orb-loader />
       </div>
     } @else if (error()) {
       <app-empty-state

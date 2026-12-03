@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -8,7 +9,6 @@ import {
   IonList,
   IonRefresher,
   IonRefresherContent,
-  IonSpinner,
   IonTitle,
   IonToolbar,
   ViewWillEnter,
@@ -28,6 +28,7 @@ import { ActivityService } from '../../services/activity.service';
   templateUrl: './activity-list.component.html',
   styleUrls: ['./activity-list.component.scss'],
   imports: [
+    OrbLoaderComponent,
     IonList,
     IonTitle,
     IonToolbar,
@@ -37,7 +38,6 @@ import { ActivityService } from '../../services/activity.service';
     IonInfiniteScrollContent,
     IonRefresher,
     IonRefresherContent,
-    IonSpinner,
     ListItemComponent,
     EmptyStateComponent,
     PaginateDirective,

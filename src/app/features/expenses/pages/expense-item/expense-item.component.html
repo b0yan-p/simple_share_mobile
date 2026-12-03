@@ -18,7 +18,7 @@
       (action)="loadMembers()"
     />
   } @else if (loading()) {
-    <div class="ion-text-center ion-padding" role="status"><ion-spinner name="crescent" /></div>
+    <div class="ion-text-center ion-padding" role="status"><app-orb-loader /></div>
   } @else {
     <form [formGroup]="form" class="bdd-flex bdd-flex-col bdd-gap-3 expense-form">
       @if (pendingMode) {

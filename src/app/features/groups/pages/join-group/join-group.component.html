@@ -8,7 +8,7 @@
   <div class="page-body">
     @if (loading()) {
       <div class="state-msg">
-        <ion-spinner name="crescent" />
+        <app-orb-loader />
       </div>
     } @else if (failed()) {
       <app-empty-state

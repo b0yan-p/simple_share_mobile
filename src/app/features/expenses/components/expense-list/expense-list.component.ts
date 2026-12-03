@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,7 +13,6 @@ import {
   IonItemOptions,
   IonItemSliding,
   IonList,
-  IonSpinner,
   ModalController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -33,6 +33,7 @@ import { PendingExpensesSheetComponent } from '../pending-expenses-sheet/pending
   templateUrl: './expense-list.component.html',
   styleUrls: ['./expense-list.component.scss'],
   imports: [
+    OrbLoaderComponent,
     NgClass,
     DatePipe,
     DecimalPipe,
@@ -43,7 +44,6 @@ import { PendingExpensesSheetComponent } from '../pending-expenses-sheet/pending
     IonItemOption,
     IonIcon,
     IonAlert,
-    IonSpinner,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
     EmptyStateComponent,

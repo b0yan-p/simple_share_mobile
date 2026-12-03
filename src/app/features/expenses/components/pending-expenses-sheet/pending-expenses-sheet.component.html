@@ -17,7 +17,7 @@
 
     @if (loading()) {
       <div class="ion-text-center ion-padding" role="status">
-        <ion-spinner name="crescent" />
+        <app-orb-loader />
       </div>
     } @else if (error()) {
       <app-empty-state

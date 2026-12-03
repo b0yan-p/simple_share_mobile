@@ -38,7 +38,7 @@
       @switch (loadState()) {
         @case ('loading') {
           <div class="picker-status" role="status">
-            <ion-spinner name="crescent" aria-hidden="true" />
+            <app-orb-loader [size]="32" />
             <span>Loading balances…</span>
           </div>
         }

@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { CurrencyPickerComponent } from 'src/app/shared/components/currency-picker/currency-picker.component';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,6 @@ import {
   IonFooter,
   IonHeader,
   IonInput,
-  IonSpinner,
   IonIcon,
   IonTitle,
   IonToggle,
@@ -36,6 +36,7 @@ import { GroupService } from '../../services/group.service';
   templateUrl: './group-item.component.html',
   styleUrls: ['./group-item.component.scss'],
   imports: [
+    OrbLoaderComponent,
     CurrencyPickerComponent,
     GroupTypePickerComponent,
     GroupCoverPickerComponent,
@@ -43,7 +44,6 @@ import { GroupService } from '../../services/group.service';
     IonIcon,
     IonToggle,
     IonInput,
-    IonSpinner,
     EmptyStateComponent,
     IonHeader,
     IonToolbar,

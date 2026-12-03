@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import {
   Component,
   computed,
@@ -60,6 +61,7 @@ interface SelectedChip {
   styleUrls: ['./add-member-modal.component.scss'],
   standalone: true,
   imports: [
+    OrbLoaderComponent,
     ReactiveFormsModule,
     AvatarComponent,
     InviteViewComponent,

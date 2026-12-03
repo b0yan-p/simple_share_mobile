@@ -81,7 +81,7 @@
     </ion-list>
   }
 } @else if (facade.store.status() === 'loading') {
-  <div class="list-loading"><ion-spinner name="crescent" /></div>
+  <div class="list-loading"><app-orb-loader [size]="48" /></div>
 } @else if (!networkService.isOnline()) {
   <app-empty-state
     icon="cloud-offline-outline"

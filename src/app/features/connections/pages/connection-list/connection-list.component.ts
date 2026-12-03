@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { Component, inject } from '@angular/core';
 import {
   IonContent,
@@ -5,7 +6,6 @@ import {
   IonList,
   IonRefresher,
   IonRefresherContent,
-  IonSpinner,
   IonTitle,
   IonToolbar,
   ViewWillEnter,
@@ -23,12 +23,12 @@ import { ConnectionService } from '../../services/connection.service';
   templateUrl: './connection-list.component.html',
   styleUrls: ['./connection-list.component.scss'],
   imports: [
+    OrbLoaderComponent,
     IonContent,
     IonHeader,
     IonToolbar,
     IonTitle,
     IonList,
-    IonSpinner,
     IonRefresher,
     IonRefresherContent,
     ListItemComponent,

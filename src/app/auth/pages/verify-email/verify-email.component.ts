@@ -1,8 +1,9 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { IonButton, IonContent, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonContent } from '@ionic/angular/standalone';
 import { first } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AuthService } from '../../services/auth.service';
@@ -22,7 +23,7 @@ type Stage = 'ready' | 'confirming' | 'confirmed' | 'failed';
   selector: 'app-verify-email',
   templateUrl: './verify-email.component.html',
   styleUrls: ['./verify-email.component.scss'],
-  imports: [IonButton, IonContent, IonSpinner],
+  imports: [OrbLoaderComponent, IonButton, IonContent],
 })
 export class VerifyEmailComponent implements OnInit {
   private readonly auth = inject(AuthService);

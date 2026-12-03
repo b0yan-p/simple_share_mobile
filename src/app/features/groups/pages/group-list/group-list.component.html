@@ -43,7 +43,7 @@
       (action)="facade.loadGroups()"
     />
   } @else if (loading()) {
-    <div class="ion-text-center ion-padding" role="status"><ion-spinner name="crescent" /></div>
+    <div class="ion-text-center ion-padding" role="status"><app-orb-loader /></div>
   } @else {
     <app-create-first-group-card class="first-group-card" />
   }

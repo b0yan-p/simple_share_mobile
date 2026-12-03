@@ -103,9 +103,7 @@ p {
   line-height: 24px;
 }
 
-ion-spinner {
-  width: 42px !important;
-  height: 42px !important;
+app-orb-loader {
   margin-top: 12px;
 }
 
@@ -165,11 +163,5 @@ ion-spinner {
 
   .verification-sky {
     height: 110px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ion-spinner {
-    --duration: 2400ms;
   }
 }

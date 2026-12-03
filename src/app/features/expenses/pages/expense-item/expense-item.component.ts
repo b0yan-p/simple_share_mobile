@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { localCalendarDate } from 'src/app/shared/utils/calendar-date';
 import { CurrencyPickerComponent } from 'src/app/shared/components/currency-picker/currency-picker.component';
 import { GroupFacade } from 'src/app/features/groups/services/group-facade.service';
@@ -64,6 +65,7 @@ import { fromMinor, toMinor, hasTwoDecimalPrecision } from '../../utils/money.ut
   templateUrl: './expense-item.component.html',
   styleUrls: ['./expense-item.component.scss'],
   imports: [
+    OrbLoaderComponent,
     CurrencyPickerComponent,
     DatePipe,
     DecimalPipe,

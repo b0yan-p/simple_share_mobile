@@ -1,5 +1,5 @@
 @if (loading() && !balance()) {
-  <div class="state"><ion-spinner name="crescent" color="primary" /></div>
+  <div class="state"><app-orb-loader [size]="48" /></div>
 } @else if (balanceFacade.store.error() && !balance()) {
   <app-empty-state
     icon="alert-circle-outline"

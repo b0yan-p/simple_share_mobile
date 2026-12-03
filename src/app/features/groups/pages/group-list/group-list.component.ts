@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { CreateFirstGroupCardComponent } from '../../components/create-first-group-card/create-first-group-card.component';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
@@ -12,7 +13,6 @@ import {
   IonList,
   IonRefresher,
   IonRefresherContent,
-  IonSpinner,
   IonTitle,
   IonToolbar,
   ViewWillEnter,
@@ -35,6 +35,7 @@ import { GroupPaginatorService } from '../../services/group-paginator.service';
   templateUrl: './group-list.component.html',
   styleUrls: ['./group-list.component.scss'],
   imports: [
+    OrbLoaderComponent,
     CreateFirstGroupCardComponent,
     IonList,
     IonIcon,
@@ -49,7 +50,6 @@ import { GroupPaginatorService } from '../../services/group-paginator.service';
     IonInfiniteScrollContent,
     IonRefresher,
     IonRefresherContent,
-    IonSpinner,
     ListItemComponent,
     EmptyStateComponent,
     PaginateDirective,

@@ -1,12 +1,13 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { IonButton, IonIcon, IonModal, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonModal } from '@ionic/angular/standalone';
 import { trashOutline, warningOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-delete-account-dialog',
   templateUrl: './delete-account-dialog.component.html',
   styleUrl: './delete-account-dialog.component.scss',
-  imports: [IonButton, IonIcon, IonModal, IonSpinner],
+  imports: [OrbLoaderComponent, IonButton, IonIcon, IonModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteAccountDialogComponent {

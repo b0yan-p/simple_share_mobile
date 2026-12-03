@@ -88,7 +88,7 @@
       @if (activeTab() === 'connections') {
         @if (connectionsLoading()) {
           <div class="state-msg">
-            <ion-spinner name="crescent" />
+            <app-orb-loader />
           </div>
         } @else if (connectionService.error() && connections().length === 0) {
           <div class="state-msg" role="alert">

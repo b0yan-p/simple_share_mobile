@@ -1,3 +1,4 @@
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DecimalPipe } from '@angular/common';
 import {
   Component,
@@ -10,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { IonIcon, IonSpinner, ModalController } from '@ionic/angular/standalone';
+import { IonIcon, ModalController } from '@ionic/angular/standalone';
 import { switchMap } from 'rxjs';
 import {
   checkmarkCircleOutline,
@@ -29,7 +30,7 @@ import { SettleUpModalComponent } from '../settle-up-modal/settle-up-modal.compo
   templateUrl: './group-balance.component.html',
   styleUrls: ['./group-balance.component.scss'],
   standalone: true,
-  imports: [AvatarComponent, EmptyStateComponent, DecimalPipe, IonIcon, IonSpinner],
+  imports: [OrbLoaderComponent, AvatarComponent, EmptyStateComponent, DecimalPipe, IonIcon],
 })
 export class GroupBalanceComponent implements OnInit {
   readonly balanceFacade = inject(GroupBalanceFacade);
