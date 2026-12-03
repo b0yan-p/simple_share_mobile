@@ -1,3 +1,5 @@
+@use './../../../../../theme/variables.scss' as c;
+
 :host {
   display: block;
   padding-bottom: 24px;
@@ -52,9 +54,14 @@ button {
   overflow-wrap: anywhere;
 }
 strong {
-  color: var(--ss-header-color);
+  color: c.$text;
   font-size: 15px;
   font-weight: 600;
+
+  &.c-text-light {
+    // color: c.$text-light;
+    font-weight: 400;
+  }
 }
 .net {
   color: var(--balance-color);

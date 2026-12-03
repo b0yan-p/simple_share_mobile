@@ -31,6 +31,7 @@ export class ListItemComponent {
   id = input<string | number | null | undefined>();
   navigatePath = input<string[] | undefined>();
   title = input.required<string>();
+  titleParts = input<readonly { text: string; bold: boolean }[]>();
   description = input<string>();
   meta = input<string>();
   showChevron = input<boolean>(true);
@@ -41,6 +42,7 @@ export class ListItemComponent {
 
   // actions
   disableSwipeActions = input<boolean>(false);
+  disabled = input<boolean>(false);
   showDelete = input<boolean>(true);
 
   // events
@@ -72,6 +74,8 @@ export class ListItemComponent {
   }
 
   navigate() {
+    if (this.disabled()) return;
+
     if (!!this.navigatePath()) {
       this.router.navigate(this.navigatePath()!);
       return;

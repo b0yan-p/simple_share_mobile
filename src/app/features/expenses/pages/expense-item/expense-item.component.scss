@@ -1,6 +1,14 @@
 @use './../../../../../theme/variables.scss' as c;
 
 :host {
+  ion-header {
+    background: var(--ion-background-color);
+
+    ion-toolbar {
+      --background: var(--ion-background-color);
+    }
+  }
+
   // Leave room for the sticky CTA so the summary can always scroll clear of it.
   .expense-form {
     padding-bottom: 96px;

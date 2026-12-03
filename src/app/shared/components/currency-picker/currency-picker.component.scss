@@ -103,9 +103,14 @@ button:focus-visible {
   gap: 4px;
   padding: 5px 9px;
   border-radius: 20px;
-  background: var(--ss-primary-subtle);
-  color: var(--ss-primary-hover);
+  background: rgb(from var(--ss-primary-border) r g b / 0.5);
+
+  color: var(--ss-primary);
   font-size: 12px;
+}
+
+.currency-trigger:disabled .locked-badge ion-icon {
+  color: var(--ss-primary);
 }
 
 .currency-trigger__text,

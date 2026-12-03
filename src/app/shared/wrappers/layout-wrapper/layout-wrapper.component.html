@@ -3,7 +3,8 @@
     @for (item of tabItems; track item.name) {
       <ion-tab-button
         [tab]="item.name"
-        [routerLink]="item.routerLink"
+        [routerLink]="item.name === 'groups' ? null : item.routerLink"
+        (ionTabButtonClick)="onTabButtonClick($event, item.name)"
         [attr.aria-label]="item.label"
         layout="icon-top"
       >

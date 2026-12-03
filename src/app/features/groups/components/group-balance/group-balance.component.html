@@ -61,7 +61,9 @@
                     aria-hidden="true"
                   />
                   <span class="details">
-                    <strong>{{ debtLabel(edge, data.currentMemberId) }}</strong>
+                    <strong class="c-text-light">{{
+                      debtLabel(edge, data.currentMemberId)
+                    }}</strong>
                     <span
                       class="debt-amount"
                       [class.incoming]="edge.creditorMemberId === data.currentMemberId"
@@ -69,10 +71,10 @@
                       >{{ edge.amount | number: '1.2-2' }} {{ data.currency }}</span
                     >
                   </span>
-                  <span class="action"
-                    >Settle up
-                    <ion-icon [icon]="icons.chevronForwardOutline" aria-hidden="true"
-                  /></span>
+                  <span class="action">
+                    Settle up
+                    <ion-icon [icon]="icons.chevronForwardOutline" aria-hidden="true" />
+                  </span>
                 </button>
               } @empty {
                 <div class="settled">

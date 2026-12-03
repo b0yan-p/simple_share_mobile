@@ -9,6 +9,7 @@ import {
   ActivityListItem,
   ActivityMemberData,
   ActivitySettleUpData,
+  ActivityTitlePart,
   ActivityType,
 } from '../models/activity.model';
 
@@ -27,13 +28,17 @@ export class ActivityService extends BaseService<ActivityListItem> {
   }
 
   protected override customListMap(items: Activity[]): ActivityListItem[] {
-    return items.map((e) => ({
-      id: e.id,
-      createdAt: e.createdAt,
-      title: this.createTitle(e),
-      description: '',
-      details: { ...e },
-    }));
+    return items.map((e) => {
+      const titleParts = this.createTitleParts(e);
+      return {
+        id: e.id,
+        createdAt: e.createdAt,
+        title: titleParts.map((part) => part.text).join(''),
+        titleParts,
+        description: '',
+        details: { ...e },
+      };
+    });
   }
 
   /** Resolves the in-app route to open when an activity row is tapped. */
@@ -59,7 +64,7 @@ export class ActivityService extends BaseService<ActivityListItem> {
     }
   }
 
-  private createTitle(item: Activity): string {
+  private createTitleParts(item: Activity): ActivityTitlePart[] {
     switch (item.entityType) {
       case ActivityEntityType.Expense:
         return this.generateExpenseTitle(item);
@@ -72,40 +77,79 @@ export class ActivityService extends BaseService<ActivityListItem> {
     }
   }
 
-  private generateExpenseTitle(item: Activity): string {
+  private generateExpenseTitle(item: Activity): ActivityTitlePart[] {
     const expenseItem = (item.data as ActivityExpenseData).description;
 
     switch (item.type) {
       case ActivityType.ExpenseCreated:
-        return `${item.actorName} added "${expenseItem}" in "${item.groupName}"`;
+        return this.withGroup(item, [
+          this.bold(item.actorName),
+          this.plain(` added "${expenseItem}"`),
+        ]);
 
       case ActivityType.ExpenseUpdated: {
         const data: ActivityExpenseUpdateData = item.data as any;
 
-        return `${item.actorName} updated ${data.changedFields.join(' and ')} in "${
-          item.groupName
-        }"`;
+        return this.withGroup(item, [
+          this.bold(item.actorName),
+          this.plain(` updated ${data.changedFields.join(' and ')}`),
+        ]);
       }
 
       case ActivityType.ExpenseDeleted:
-        return `${item.actorName} deleted "${expenseItem}" in "${item.groupName}"`;
+        return this.withGroup(item, [
+          this.bold(item.actorName),
+          this.plain(` deleted "${expenseItem}"`),
+        ]);
 
       default:
-        return '';
+        return [];
     }
   }
 
-  private generateSettleTitle(item: Activity): string {
+  private generateSettleTitle(item: Activity): ActivityTitlePart[] {
     const data: ActivitySettleUpData = item.data as any;
-    return `${data.fromMemberName} paid to ${data.toMemberName} in "${item.groupName}"`;
+    return this.withGroup(item, [
+      this.bold(data.fromMemberName),
+      this.plain(` paid to ${data.toMemberName}`),
+    ]);
   }
 
-  private generateMemberTitle(item: Activity): string {
+  private generateMemberTitle(item: Activity): ActivityTitlePart[] {
     const data = item.data as ActivityMemberData;
 
     if (item.type === ActivityType.MemberAddedToGroup)
-      return `${item.actorName} added ${data.targetMemberName} in "${item.groupName}"`;
-    else return `${item.actorName} removed ${data.targetMemberName} from "${item.groupName}"`;
+      return this.withGroup(item, [
+        this.bold(item.actorName),
+        this.plain(` added ${data.targetMemberName}`),
+      ]);
+    else
+      return this.withGroup(
+        item,
+        [this.bold(item.actorName), this.plain(` removed ${data.targetMemberName}`)],
+        'from',
+      );
+  }
+
+  private withGroup(
+    item: Activity,
+    parts: ActivityTitlePart[],
+    preposition = 'in',
+  ): ActivityTitlePart[] {
+    return [
+      ...parts,
+      this.plain(` ${preposition} "`),
+      this.bold(item.groupName ?? 'null'),
+      this.plain('"'),
+    ];
+  }
+
+  private bold(text: string): ActivityTitlePart {
+    return { text, bold: true };
+  }
+
+  private plain(text: string): ActivityTitlePart {
+    return { text, bold: false };
   }
 }
 
