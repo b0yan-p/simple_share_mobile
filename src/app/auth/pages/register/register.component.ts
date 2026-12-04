@@ -22,8 +22,10 @@ import {
 import { first } from 'rxjs';
 import { ToastService } from 'src/app/core/services/toast.service';
 import { GoogleSignInButtonComponent } from 'src/app/shared/components/google-sign-in-button/google-sign-in-button.component';
+import { AppleSignInButtonComponent } from 'src/app/shared/components/apple-sign-in-button/apple-sign-in-button.component';
 import { PASSWORD_HINT, PASSWORD_PATTERN, passwordsMatch } from '../../password-policy';
 import { AuthService } from '../../services/auth.service';
+import { isAppleSignInCancelled, isNativeIos } from '../../services/apple-auth.service';
 import { isGoogleSignInCancelled } from '../../services/google-auth.service';
 import { PendingInvitationService } from '../../services/pending-invitation.service';
 
@@ -41,6 +43,7 @@ const REQUIRED_MESSAGES: Record<string, string> = {
   styleUrls: ['./register.component.scss'],
   imports: [
     GoogleSignInButtonComponent,
+    AppleSignInButtonComponent,
     ReactiveFormsModule,
     IonContent,
     IonIcon,
@@ -69,6 +72,8 @@ export class RegisterComponent {
 
   readonly loading = signal(false);
   readonly googleLoading = signal(false);
+  readonly appleLoading = signal(false);
+  readonly showAppleSignIn = isNativeIos();
   readonly passwordVisible = signal(false);
   readonly repeatPasswordVisible = signal(false);
 
@@ -184,7 +189,7 @@ export class RegisterComponent {
   }
 
   loginWithGoogle() {
-    if (this.googleLoading()) return;
+    if (this.googleLoading() || this.appleLoading()) return;
 
     this.googleLoading.set(true);
     this.auth
@@ -205,6 +210,28 @@ export class RegisterComponent {
 
           console.error('Google sign-in failed', err);
           this.toastService.errorToast(this.errorMessage(err, 'Google sign-in failed'));
+        },
+      });
+  }
+
+  loginWithApple() {
+    if (this.appleLoading() || this.googleLoading()) return;
+
+    this.appleLoading.set(true);
+    this.auth
+      .appleLogin()
+      .pipe(first())
+      .subscribe({
+        next: (res) => {
+          this.appleLoading.set(false);
+          if (res) void this.invitations.continueAfterAuth(this.returnUrl);
+        },
+        error: (err) => {
+          this.appleLoading.set(false);
+          if (isAppleSignInCancelled(err)) return;
+
+          console.error('Apple sign-in failed', err);
+          void this.toastService.errorToast(this.errorMessage(err, 'Apple sign-in failed'));
         },
       });
   }

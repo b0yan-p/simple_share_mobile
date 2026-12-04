@@ -14,14 +14,19 @@ interface ProfileResponse extends Profile {
   hasPassword: boolean;
 }
 
+interface DeleteAccountResponse {
+  appleRevocationConfirmed: false;
+  message: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
   private readonly http = inject(HttpClient);
   private readonly storage = inject(TokenStorageService);
   private readonly url = `${environment.baseAPIUrl}/profile/me`;
 
-  deleteAccount(): Observable<void> {
-    return this.http.delete<void>(this.url);
+  deleteAccount(): Observable<DeleteAccountResponse | null> {
+    return this.http.delete<DeleteAccountResponse | null>(this.url);
   }
 
   load(): Observable<Profile> {

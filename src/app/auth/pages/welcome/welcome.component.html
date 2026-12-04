@@ -19,7 +19,19 @@
       </div>
 
       <div class="welcome-actions">
-        <app-google-sign-in-button [loading]="loading" (pressed)="loginWithGoogle()" />
+        <app-google-sign-in-button
+          [loading]="googleLoading"
+          [disabled]="appleLoading"
+          (pressed)="loginWithGoogle()"
+        />
+        @if (showAppleSignIn) {
+          <app-apple-sign-in-button
+            appearance="white"
+            [loading]="appleLoading"
+            [disabled]="googleLoading"
+            (signIn)="loginWithApple()"
+          />
+        }
 
         <!-- Email authentication group -->
         <div class="email-panel">

@@ -1,0 +1,24 @@
+<button
+  type="button"
+  class="apple-sign-in-button"
+  [class.apple-sign-in-button--outline]="appearance() === 'white-outline'"
+  [class.is-loading]="loading()"
+  [disabled]="loading() || disabled()"
+  [attr.aria-busy]="loading()"
+  (click)="signIn.emit()"
+>
+  <span class="apple-sign-in-button__logo-slot" aria-hidden="true">
+    @if (loading()) {
+      <ion-spinner name="crescent" />
+    } @else {
+      <img
+        class="apple-sign-in-button__logo"
+        src="assets/icons/svg/siwa-dark.svg"
+        alt=""
+        draggable="false"
+      />
+    }
+  </span>
+
+  <span class="apple-sign-in-button__label"> Continue with Apple </span>
+</button>

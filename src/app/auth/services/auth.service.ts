@@ -9,12 +9,14 @@ import { environment } from 'src/environments/environment';
 import { ShareOrbIdbService } from '../../core/services/shareorb-idb.service';
 import { ConfirmEmailInput } from '../models/confirm-email-input.model';
 import { ConfirmEmailResult } from '../models/confirm-email-result.model';
+import { AppleLoginInput } from '../models/apple-login-input.model';
 import { GoogleLoginInput } from '../models/google-login-input.model';
 import { LoginInput } from '../models/login-input.model';
 import { LoginUser } from '../models/login-user.model';
 import { RegisterInput } from '../models/register-input.model';
 import { RegisterResult } from '../models/register-result.model';
 import { GoogleAuthService } from './google-auth.service';
+import { AppleAuthService } from './apple-auth.service';
 import { TokenStorageService } from './token-storage.service';
 
 @Injectable({
@@ -27,6 +29,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private tokenStorage = inject(TokenStorageService);
   private googleAuth = inject(GoogleAuthService);
+  private appleAuth = inject(AppleAuthService);
   private router = inject(Router);
   private readonly invitations = inject(PendingInvitationService);
 
@@ -35,6 +38,7 @@ export class AuthService {
   private resendVerificationAPI = `${environment.baseAPIUrl}/auth/resend-verification`;
   private loginAPI = `${environment.baseAPIUrl}/auth/login`;
   private googleLoginAPI = `${environment.baseAPIUrl}/auth/google`;
+  private appleLoginAPI = `${environment.baseAPIUrl}/auth/apple`;
 
   /**
    * Registering does not sign the user in: the API creates the account
@@ -113,6 +117,19 @@ export class AuthService {
     );
   }
 
+  public appleLogin(): Observable<boolean> {
+    return this.http.post<{ nonce: string }>(`${this.appleLoginAPI}/nonce`, {}).pipe(
+      first(),
+      switchMap(({ nonce }) => this.appleAuth.signIn(nonce)),
+      switchMap((input: AppleLoginInput) => this.http.post<LoginUser>(this.appleLoginAPI, input)),
+      first(),
+      switchMap((res) => this.tokenStorage.setUser(res)),
+      switchMap((res) => this.tokenStorage.setAccessToken(res.token)),
+      switchMap(() => this.database.initialize()),
+      switchMap(() => of(true)),
+    );
+  }
+
   public async logout(expired = false): Promise<void> {
     if (this.ending) return;
     this.ending = true;
@@ -158,6 +175,14 @@ export class AuthService {
     // the app. Worst case, the app dies inside that window and the next sign in
     // skips account selection.
     this.googleAuth
+      .signOut()
+      .pipe(
+        first(),
+        catchError(() => of(void 0)),
+      )
+      .subscribe();
+
+    this.appleAuth
       .signOut()
       .pipe(
         first(),

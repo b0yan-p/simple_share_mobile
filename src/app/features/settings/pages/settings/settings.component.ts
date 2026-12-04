@@ -184,8 +184,10 @@ export class SettingsComponent {
     }
 
     this.deleting.set(true);
+    let appleRevocationConfirmed = true;
     try {
-      await firstValueFrom(this.profiles.deleteAccount());
+      const result = await firstValueFrom(this.profiles.deleteAccount());
+      appleRevocationConfirmed = result?.appleRevocationConfirmed !== false;
     } catch (error) {
       this.deleting.set(false);
       if (
@@ -202,7 +204,7 @@ export class SettingsComponent {
     }
 
     try {
-      await this.cleanup.finish(true);
+      await this.cleanup.finish(true, appleRevocationConfirmed);
     } catch {
       // Bootstrap retries the durable cleanup before restoring a session.
       this.cleanup.leaving = true;

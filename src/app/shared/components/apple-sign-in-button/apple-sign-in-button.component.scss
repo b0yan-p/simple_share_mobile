@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+.apple-sign-in-button {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 140px;
+  height: 40px;
+
+  box-sizing: border-box;
+  padding: 0 12px 0 4px;
+
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+
+  background: #fff;
+  color: #000;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+  line-height: normal;
+  text-align: center;
+
+  appearance: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.07);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &--outline {
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      border: 1px solid #747775;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+  }
+
+  &__logo-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 35.45px;
+    height: 40px;
+
+    ion-spinner {
+      width: 20px;
+      height: 20px;
+      color: #000;
+    }
+  }
+
+  &__logo {
+    display: block;
+    height: 40px;
+    width: auto;
+
+    user-select: none;
+    pointer-events: none;
+  }
+
+  &__label {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  &:active:not(:disabled) {
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #534ab7;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:disabled:not(.is-loading) {
+    opacity: 0.55;
+  }
+}

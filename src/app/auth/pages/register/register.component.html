@@ -172,8 +172,17 @@
       <app-google-sign-in-button
         theme="light"
         [loading]="googleLoading()"
+        [disabled]="appleLoading()"
         (pressed)="loginWithGoogle()"
       />
+      @if (showAppleSignIn) {
+        <app-apple-sign-in-button
+          appearance="white-outline"
+          [loading]="appleLoading()"
+          [disabled]="googleLoading()"
+          (signIn)="loginWithApple()"
+        />
+      }
 
       <p class="auth-switch">
         Already have an account?

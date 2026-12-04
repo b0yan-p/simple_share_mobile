@@ -12,6 +12,7 @@ const SKIP_AUTH: (string | RegExp)[] = [
   '/auth/login',
   '/auth/forgot-password',
   '/auth/google',
+  '/auth/apple',
   // Email confirmation happens before there is ever a session: the resend form
   // is reached from a refused login, and the confirmation link is followed out
   // of an inbox. Without these the interceptor logs the visitor out instead.

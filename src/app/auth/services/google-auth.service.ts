@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
-import { defer, from, map, Observable, of, switchMap } from 'rxjs';
+import { Capacitor } from '@capacitor/core';
+import { from, map, Observable, of, switchMap } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 /**
@@ -12,7 +13,7 @@ import { environment } from 'src/environments/environment';
   providedIn: 'root',
 })
 export class GoogleAuthService {
-  private initialized = false;
+  private initialization?: Promise<void>;
 
   /** Opens the native Google dialog and resolves with the idToken for the backend. */
   signIn(): Observable<string> {
@@ -36,30 +37,32 @@ export class GoogleAuthService {
    * broken logout.
    */
   signOut(): Observable<void> {
-    if (!this.initialized) return of(void 0);
+    if (!this.initialization) return of(void 0);
 
-    return from(SocialLogin.logout({ provider: 'google' })).pipe(map(() => void 0));
+    return this.ensureInitialized().pipe(
+      switchMap(() => from(SocialLogin.logout({ provider: 'google' }))),
+      map(() => void 0),
+    );
   }
 
-  private ensureInitialized(): Observable<void> {
-    if (this.initialized) return of(void 0);
+  ensureInitialized(): Observable<void> {
+    if (!this.initialization) {
+      this.initialization = SocialLogin.initialize({
+        google: {
+          webClientId: environment.google.webClientId,
+          iOSClientId: environment.google.iosClientId,
+          iOSServerClientId: environment.google.webClientId,
+        },
+        ...(Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios'
+          ? { apple: { clientId: 'app.shareorb', redirectUrl: '', useProperTokenExchange: true } }
+          : {}),
+      }).catch((error: unknown) => {
+        this.initialization = undefined;
+        throw error;
+      });
+    }
 
-    // defer so initialize() runs on subscribe, not when the pipe is built.
-    return defer(() =>
-      from(
-        SocialLogin.initialize({
-          google: {
-            webClientId: environment.google.webClientId,
-            iOSClientId: environment.google.iosClientId,
-            iOSServerClientId: environment.google.webClientId,
-          },
-        }),
-      ),
-    ).pipe(
-      map(() => {
-        this.initialized = true;
-      }),
-    );
+    return from(this.initialization);
   }
 }
 
