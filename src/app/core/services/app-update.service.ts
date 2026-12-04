@@ -103,45 +103,56 @@ export class AppUpdateService implements OnDestroy {
 
   private async check(): Promise<void> {
     await this.initialize();
-    if (this.destroyed) return;
-    // Read activated values before networking, including on an offline cold start.
+
+    if (this.destroyed) {
+      return;
+    }
     await this.readActivatedPolicy();
+
     try {
       await FirebaseRemoteConfig.setSettings({
-        minimumFetchIntervalInSeconds: environment.production ? 7200 : 0,
+        minimumFetchIntervalInSeconds: environment.production
+          ? environment.remoteConfigCacheExpiration
+          : 0,
         fetchTimeoutInSeconds: 4,
       });
-      await FirebaseRemoteConfig.fetchAndActivate();
-    } catch {
+      const result = await FirebaseRemoteConfig.fetchAndActivate();
+    } catch (error) {
       this.diagnostic('Fetch unavailable; using activated or saved policy.');
     }
+
     await this.readActivatedPolicy();
   }
 
   private async readActivatedPolicy(): Promise<void> {
     try {
-      // A single snapshot avoids mixing values from different activations. Read strings
-      // because native numeric getters can truncate fractional build numbers.
       const { values } = await FirebaseRemoteConfig.getAll();
       const keys = ['latest_build', 'minimum_supported_build', 'update_url'];
-      if (!keys.every((key) => values[key]?.source === GetValueSource.Remote)) return;
+
+      if (!keys.every((key) => values[key]?.source === GetValueSource.Remote)) {
+        return;
+      }
+
       const policy = {
         latestBuild: Number(values['latest_build'].value),
         minimumSupportedBuild: Number(values['minimum_supported_build'].value),
         updateUrl: values['update_url'].value,
       };
+
       if (!this.validPolicy(policy)) {
         this.diagnostic('Invalid policy ignored.');
         return;
       }
+
       this.policy = policy;
       this.evaluate();
+
       try {
         localStorage.setItem(this.storageKey, JSON.stringify(policy));
-      } catch {
+      } catch (error) {
         this.diagnostic('Policy persistence unavailable.');
       }
-    } catch {
+    } catch (error) {
       this.diagnostic('Activated configuration unavailable.');
     }
   }

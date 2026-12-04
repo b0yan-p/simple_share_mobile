@@ -5,8 +5,15 @@
 export const environment = {
   production: false,
   appVersion: '1.0.0',
+  // #region Firebase remote configuration
+
   // If we have optional update and user says "Later", we will not show the update prompt again for this many hours.
   optionalUpdateCooldownHours: 48,
+
+  // Time (in seconds) of cache expiration for the Remote Config values. If the cache is expired, we will fetch new values from the server.
+  remoteConfigCacheExpiration: 7200,
+  //#endregion
+
   baseAPIUrl: 'http://localhost:5169/api',
   clientUrl: 'http://localhost:4200',
 
