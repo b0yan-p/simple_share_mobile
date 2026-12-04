@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { AppUpdateService, AppUpdateStatus } from '../../services/app-update.service';
 
 const dismissalKey = 'shareorb.update-dismissal.v1';
-const cooldown = environment.optionalUpdateCooldownHours * 60 * 60 * 1000;
+const cooldown = environment.firebase.optionalUpdateCooldownHours * 60 * 60 * 1000;
 interface Dismissal {
   latestBuild: number;
   timestamp: number;

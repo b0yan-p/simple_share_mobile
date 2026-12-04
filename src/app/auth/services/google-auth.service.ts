@@ -48,7 +48,11 @@ export class GoogleAuthService {
     return defer(() =>
       from(
         SocialLogin.initialize({
-          google: { webClientId: environment.googleClientId },
+          google: {
+            webClientId: environment.google.webClientId,
+            iOSClientId: environment.google.iosClientId,
+            iOSServerClientId: environment.google.webClientId,
+          },
         }),
       ),
     ).pipe(

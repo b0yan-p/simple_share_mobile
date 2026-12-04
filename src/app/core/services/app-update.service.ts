@@ -112,7 +112,7 @@ export class AppUpdateService implements OnDestroy {
     try {
       await FirebaseRemoteConfig.setSettings({
         minimumFetchIntervalInSeconds: environment.production
-          ? environment.remoteConfigCacheExpiration
+          ? environment.firebase.remoteConfigCacheExpiration
           : 0,
         fetchTimeoutInSeconds: 4,
       });
