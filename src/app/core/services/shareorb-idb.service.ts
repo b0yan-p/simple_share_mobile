@@ -1,13 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { IDBPDatabase, openDB } from 'idb';
 import { defer, from, Observable, Subject } from 'rxjs';
-import { SimpleShareDB } from '../models/simpleshare-db.types';
+import { ShareOrbDB } from '../models/shareorb-db.types';
 import { TokenStorageService } from '../../auth/services/token-storage.service';
 
 @Injectable({ providedIn: 'root' })
-export class SimpleShareIdbService {
+export class ShareOrbIdbService {
   private readonly session = inject(TokenStorageService);
-  private connection?: IDBPDatabase<SimpleShareDB>;
+  private connection?: IDBPDatabase<ShareOrbDB>;
   private owner?: string;
   private opening?: Promise<void>;
   readonly ended = new Subject<void>();
@@ -20,7 +20,7 @@ export class SimpleShareIdbService {
     return id;
   }
 
-  get db(): IDBPDatabase<SimpleShareDB> {
+  get db(): IDBPDatabase<ShareOrbDB> {
     if (!this.connection || this.owner !== this.userId)
       throw new Error('User database unavailable');
     return this.connection;
@@ -37,8 +37,8 @@ export class SimpleShareIdbService {
     if (this.connection && this.owner === owner) return;
     this.opening = (async () => {
       this.connection?.close();
-      const db = await openDB<SimpleShareDB>(
-        `simpleshare-user-${encodeURIComponent(owner)}`,
+      const db = await openDB<ShareOrbDB>(
+        `shareorb-user-${encodeURIComponent(owner)}`,
         1,
         {
           upgrade(db) {

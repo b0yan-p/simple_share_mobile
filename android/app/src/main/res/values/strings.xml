@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">simpleShareMobile</string>
-    <string name="title_activity_main">simpleShareMobile</string>
-    <string name="package_name">app.shareorb.simpleshare</string>
-    <string name="custom_url_scheme">app.shareorb.simpleshare</string>
+    <string name="app_name">ShareOrb</string>
+    <string name="title_activity_main">ShareOrb</string>
+    <string name="package_name">app.shareorb</string>
+    <string name="custom_url_scheme">app.shareorb</string>
 </resources>

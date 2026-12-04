@@ -39,11 +39,9 @@ export class CrashlyticsService {
     );
   }
 
+  // Native Android and iOS best-effort diagnostics.
   private isAvailable(): boolean {
-    return (
-      Capacitor.getPlatform() === 'android' &&
-      Capacitor.isPluginAvailable('FirebaseCrashlytics')
-    );
+    return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('FirebaseCrashlytics');
   }
 
   private async runSafely(operation: () => Promise<void>): Promise<void> {

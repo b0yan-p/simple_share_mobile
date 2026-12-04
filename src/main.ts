@@ -22,7 +22,7 @@ import { AuthBootstrapService } from './app/auth/services/auth-bootstrap.service
 import { DeletedAccountCleanup } from './app/auth/services/deleted-account-cleanup.service';
 import { authInterceptor } from './app/core/interceptors/auth-interceptor.interceptor';
 import { GlobalErrorHandler } from './app/core/services/global-error-handler';
-import { SimpleShareIdbService } from './app/core/services/simpleshare-idb.service';
+import { ShareOrbIdbService } from './app/core/services/shareorb-idb.service';
 
 import { AppUpdateService } from './app/core/services/app-update.service';
 
@@ -49,7 +49,7 @@ bootstrapApplication(AppComponent, {
     provideAppInitializer(() => {
       const boot = inject(AuthBootstrapService);
       const cleanup = inject(DeletedAccountCleanup);
-      const idb = inject(SimpleShareIdbService);
+      const idb = inject(ShareOrbIdbService);
       return (async () => {
         await firstValueFrom(boot.init());
         if (cleanup.pending) {

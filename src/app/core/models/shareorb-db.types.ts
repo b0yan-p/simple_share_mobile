@@ -28,7 +28,7 @@ export interface PendingExpense {
   createdAt: string;
 }
 
-export interface SimpleShareDB {
+export interface ShareOrbDB {
   expenses: {
     key: string;
     value: ExpenseCacheEntry;

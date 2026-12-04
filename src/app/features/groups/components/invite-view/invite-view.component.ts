@@ -110,8 +110,8 @@ export class InviteViewComponent implements OnInit {
 
     try {
       await Share.share({
-        title: 'Join my group on SimpleShare',
-        text: 'Join my group on SimpleShare so we can split expenses together.',
+        title: 'Join my group on ShareOrb',
+        text: 'Join my group on ShareOrb so we can split expenses together.',
         url,
         dialogTitle: 'Share invite link',
       });

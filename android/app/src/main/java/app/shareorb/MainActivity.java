@@ -1,4 +1,4 @@
-package app.shareorb.simpleshare;
+package app.shareorb;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -1,16 +1,16 @@
 import { inject, Injectable } from '@angular/core';
 import { from, map, Observable } from 'rxjs';
-import { PendingExpense } from 'src/app/core/models/simpleshare-db.types';
-import { SimpleShareIdbService } from 'src/app/core/services/simpleshare-idb.service';
+import { PendingExpense } from 'src/app/core/models/shareorb-db.types';
+import { ShareOrbIdbService } from 'src/app/core/services/shareorb-idb.service';
 import { ExpenseListItemDetails } from '../models/expense-list-item.model';
 
-export { PendingExpense } from 'src/app/core/models/simpleshare-db.types';
+export { PendingExpense } from 'src/app/core/models/shareorb-db.types';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ExpenseIdbService {
-  private readonly idb = inject(SimpleShareIdbService);
+  private readonly idb = inject(ShareOrbIdbService);
   private readonly expensesStore = 'expenses';
   private readonly pendingExpensesStore = 'pending_expenses';
 

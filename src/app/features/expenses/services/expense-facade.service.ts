@@ -18,7 +18,7 @@ import {
   finalize,
   takeUntil,
 } from 'rxjs';
-import { SimpleShareIdbService } from 'src/app/core/services/simpleshare-idb.service';
+import { ShareOrbIdbService } from 'src/app/core/services/shareorb-idb.service';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { ToastService } from 'src/app/core/services/toast.service';
@@ -46,7 +46,7 @@ export class ExpenseFacade {
   private readonly networkService = inject(NetworkService);
   private readonly idb = inject(ExpenseIdbService);
 
-  private readonly database = inject(SimpleShareIdbService);
+  private readonly database = inject(ShareOrbIdbService);
   private syncing = false;
   $loadExpenses?: Subscription;
 

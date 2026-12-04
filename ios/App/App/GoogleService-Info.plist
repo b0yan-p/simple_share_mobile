@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>app.shareorb.simpleshare</string>
+	<string>app.shareorb</string>
 	<key>PROJECT_ID</key>
 	<string>shareorb-1eec3</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:645601664791:ios:f177553c6a7e2500592152</string>
+	<string>1:645601664791:ios:844137e9defe0b69592152</string>
 </dict>
 </plist>

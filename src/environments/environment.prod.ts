@@ -7,9 +7,9 @@ export const environment = {
 
   firebase: {
     // If we have optional update and user says "Later", we will not show the update prompt again for this many hours.
-    optionalUpdateCooldownHours: 48,
+    optionalUpdateCooldownHours: 1,
     // Time (in seconds) of cache expiration for the Remote Config values. If the cache is expired, we will fetch new values from the server.
-    remoteConfigCacheExpiration: 3600,
+    remoteConfigCacheExpiration: 0,
   },
 
   // Web OAuth client id - the audience the backend accepts. Not a secret: an

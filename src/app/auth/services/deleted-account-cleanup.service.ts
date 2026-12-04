@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { deleteDB } from 'idb';
 import { firstValueFrom, ReplaySubject } from 'rxjs';
-import { SimpleShareIdbService } from '../../core/services/simpleshare-idb.service';
+import { ShareOrbIdbService } from '../../core/services/shareorb-idb.service';
 import { GoogleAuthService } from './google-auth.service';
 import { PendingInvitationService } from './pending-invitation.service';
 import { TokenStorageService } from './token-storage.service';
@@ -14,7 +14,7 @@ export class DeletedAccountCleanup {
   private readonly storage = inject(TokenStorageService);
   private readonly invitations = inject(PendingInvitationService);
   private readonly google = inject(GoogleAuthService);
-  private readonly idb = inject(SimpleShareIdbService);
+  private readonly idb = inject(ShareOrbIdbService);
   readonly ended = new ReplaySubject<void>(1);
   private finishing?: Promise<void>;
   leaving = false;
@@ -50,7 +50,7 @@ export class DeletedAccountCleanup {
   private async clearAndLeave(): Promise<void> {
     const owner = localStorage.getItem(pendingKey + '-owner');
     await this.idb.lockAndClearCache();
-    if (owner) await deleteDB(`simpleshare-user-${encodeURIComponent(owner)}`);
+    if (owner) await deleteDB(`shareorb-user-${encodeURIComponent(owner)}`);
 
     if (!(await firstValueFrom(this.storage.clearAll())))
       throw new Error('Session cleanup failed');

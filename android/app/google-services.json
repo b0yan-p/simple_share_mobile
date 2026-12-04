@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:645601664791:android:30f689ddd36dba28592152",
+        "android_client_info": {
+          "package_name": "app.shareorb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEIU9MnHWFc770ZMwE4YyPK6XYuMUHb8s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:645601664791:android:20501b6db5affe65592152",
         "android_client_info": {
           "package_name": "app.shareorb.simpleshare"

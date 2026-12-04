@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular/standalone';
 import { catchError, first, firstValueFrom, from, Observable, of, switchMap } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { SimpleShareIdbService } from '../../core/services/simpleshare-idb.service';
+import { ShareOrbIdbService } from '../../core/services/shareorb-idb.service';
 import { ConfirmEmailInput } from '../models/confirm-email-input.model';
 import { ConfirmEmailResult } from '../models/confirm-email-result.model';
 import { GoogleLoginInput } from '../models/google-login-input.model';
@@ -21,7 +21,7 @@ import { TokenStorageService } from './token-storage.service';
   providedIn: 'root',
 })
 export class AuthService {
-  private database = inject(SimpleShareIdbService);
+  private database = inject(ShareOrbIdbService);
   private alerts = inject(AlertController);
   private ending = false;
   private http = inject(HttpClient);

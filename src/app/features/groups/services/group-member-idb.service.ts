@@ -1,13 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { from, map, Observable } from 'rxjs';
-import { SimpleShareIdbService } from 'src/app/core/services/simpleshare-idb.service';
+import { ShareOrbIdbService } from 'src/app/core/services/shareorb-idb.service';
 import { GroupMember } from '../models/group-member.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GroupMemberIdbService {
-  private readonly idb = inject(SimpleShareIdbService);
+  private readonly idb = inject(ShareOrbIdbService);
   private readonly storeName = 'group_members';
 
   saveGroupMembers(groupId: string, members: GroupMember[]): Observable<void> {

@@ -1,8 +1,10 @@
 # Google Sign-In — mobilna aplikacija
 
-Status: **radi end-to-end** — potvrđeno na uređaju 2026-09-26: Google dijalog → `idToken` →
-`POST /api/Auth/google` → SimpleShare JWT u secure storage-u.
+Prethodni identitet je **radio end-to-end** — potvrđeno na uređaju 2026-09-26: Google dijalog → `idToken` →
+`POST /api/Auth/google` → ShareOrb JWT u secure storage-u.
 Par: [`simpleShare_backend/docs/google-auth-spec.md`](../../simpleShare_backend/docs/google-auth-spec.md)
+
+Za `app.shareorb` treba zasebno podesiti Google OAuth i Firebase konfiguraciju prije ponovne provjere prijave.
 
 Google je **jedini način prijave** u aplikaciju. Native Google dijalog vraća `idToken`, aplikacija
 ga šalje backendu i dobija `LoginUser` — isti DTO koji je ranije vraćao i klasični login.
@@ -17,9 +19,9 @@ Prijava lozinkom i registracija su uklonjene iz aplikacije; login ekran je samo 
 ```
 1. Mobilna  →  Google         "ko je korisnik na ovom uređaju?"
 2. Google   →  Mobilna         idToken — JWT potpisan Google-ovim privatnim ključem
-3. Mobilna  →  SimpleShare     POST /api/Auth/google  { idToken }
+3. Mobilna  →  ShareOrb     POST /api/Auth/google  { idToken }
 4. Backend                     provjeri potpis Google-ovim javnim ključem (lokalno)
-5. Backend  →  Mobilna         LoginUser + SimpleShare JWT
+5. Backend  →  Mobilna         LoginUser + ShareOrb JWT
 ```
 
 **Google kontaktira mobilna, nikad backend.** Google nalog živi na telefonu, u Android
@@ -93,7 +95,7 @@ je isti u oba slučaja, pa u `googleLogin()` nema nijednog grananja.
 
 Dvije odjave, jer postoje dvije sesije:
 
-- **SimpleShare sesija** — `tokenStorage.clearAll()`, briše token i korisnika iz secure storage-a.
+- **ShareOrb sesija** — `tokenStorage.clearAll()`, briše token i korisnika iz secure storage-a.
 - **Google sesija na uređaju** — `SocialLogin.logout()`. Bez nje sljedeći klik na dugme preskače
   biranje naloga i tiho vrati istog korisnika, što izgleda kao da logout nije radio.
 
@@ -144,7 +146,7 @@ zbog backend §8 i eventualnog web logina. Detalji su u backend specifikaciji.
 
 Android klijent traži:
 
-- package name: `app.shareorb.simpleshare`
+- package name: `app.shareorb`
 - SHA-1 otisak **za svaki keystore**: debug (`~/.android/debug.keystore`) i release. Bez debug
   otiska Google login ne radi na `npx cap run android` buildovima, a greška koja se dobije
   (`10: DEVELOPER_ERROR`) ne kaže zašto.
@@ -176,7 +178,7 @@ odvojeni "dev" projekat osim ako se svjesno ne napravi.
 Ni `google-services.json` ni Firebase nisu potrebni.
 
 Kritično je umjesto toga ono što se konfiguriše **van repoa**: u Google Cloud Console mora
-postojati **Android** OAuth klijent sa `app.shareorb.simpleshare` i SHA-1 otiskom keystore-a
+postojati **Android** OAuth klijent sa `app.shareorb` i SHA-1 otiskom keystore-a
 kojim je build potpisan. Credential Manager ne prima `androidClientId` kao parametar — on
 identifikuje aplikaciju preko para package + potpis, pa bez tog klijenta prijava pada sa
 `[16] Account reauth failed`, iako je `webClientId` ispravan.
@@ -306,7 +308,7 @@ public googleLogin(): Observable<boolean> {
 
 ### `logout()`
 
-Postojeći `logout()` briše samo SimpleShare storage. Bez odjave i sa Google strane, sljedeći
+Postojeći `logout()` briše samo ShareOrb storage. Bez odjave i sa Google strane, sljedeći
 klik na "Continue with Google" preskače biranje naloga i tiho vrati **istog** korisnika — što
 izgleda kao da logout nije radio.
 
@@ -421,13 +423,13 @@ nov ili postojeći, ulazi kroz `POST /api/Auth/google`.
 | Nema mreže                                                    | HTTP greška iz `googleLogin()`; `loading = false`, `console.error`. Pratiti postojeći obrazac login ekrana.          |
 | Backend vrati `400 google_token_invalid`                      | Isti put kao i svaka druga HTTP greška. Poruka iz `problem+json` polja `detail` ako se uvede toast.                  |
 | Backend vrati `400 google_email_unverified`                   | Isto — jedina poruka koju vrijedi posebno prikazati jer je korisnik može riješiti (verifikovati email kod Google-a). |
-| Google nalog čiji email već ima SimpleShare nalog sa lozinkom | Backend ih spaja i vraća `200`. Frontend ne radi ništa posebno — obični login.                                       |
+| Google nalog čiji email već ima ShareOrb nalog sa lozinkom | Backend ih spaja i vraća `200`. Frontend ne radi ništa posebno — obični login.                                       |
 | `DEVELOPER_ERROR` / `10` na Androidu                          | Uvijek konfiguracija, ne kod: SHA-1 otisak nije upisan u Google Console za taj keystore. Vidi §2.2.                  |
 | Korisnik već ulogovan pa otvori `/login`                      | `guestGuard` ga vraća na `/home` — postojeće ponašanje, Google dugme ga ne mijenja.                                  |
 
 ### Postojeće ponašanje koje ovaj feature ne mijenja (ali vrijedi znati)
 
-`logout()` briše secure storage, ali **ne prazni IndexedDB keš** (`SimpleShareIdbService`).
+`logout()` briše secure storage, ali **ne prazni IndexedDB keš** (`ShareOrbIdbService`).
 Ako se na istom uređaju odjavi jedan korisnik pa prijavi drugi — preko Google-a ili lozinkom,
 svejedno — drugi vidi keširane podatke prvog dok se lista ne osvježi sa servera. Ovo je
 postojeći problem oba postojeća toka i **nije dio ovog taska**; rješava se na jednom mjestu
@@ -465,15 +467,15 @@ na Android uređaju/emulatoru sa Google Play servisima, `npx cap run android`:
 | 1   | Novi Google nalog, "Continue with Google"                          | Ulazak na `/home`, korisnik kreiran na backendu                                    |
 | 2   | Logout pa ponovo Google login                                      | Google **pita koji nalog** (potvrda da `signOut()` radi); ulazak kao isti korisnik |
 | 3   | Zatvoriti Google dijalog                                           | Povratak na login ekran, dugmad ponovo aktivna, bez poruke o grešci                |
-| 4   | Google nalog sa emailom koji već ima SimpleShare nalog sa lozinkom | Ulazak na **isti** nalog — iste grupe i troškovi                                   |
+| 4   | Google nalog sa emailom koji već ima ShareOrb nalog sa lozinkom | Ulazak na **isti** nalog — iste grupe i troškovi                                   |
 | 5   | Otvoriti invite link kao neulogovan pa Google login                | Nakon prijave ide na `join/{token}`, ne na `/home` (`returnUrl`)                   |
 | 6   | Avionski mod pa Google login                                       | Greška, `loading` se gasi, ekran ostaje upotrebljiv                                |
 | 7   | Release build (`--prod`)                                           | Radi — potvrđuje da je i release SHA-1 upisan u Google Console                     |
 
-Automatizovanih testova nema: u `simpleShareMobile` se `*.spec.ts` fajlovi ne pišu.
+Automatizovanih testova nema: u `shareorb` se `*.spec.ts` fajlovi ne pišu.
 
 **Stanje na 2026-09-26:** korak 1 je potvrđen na uređaju — Google prijava prolazi cijeli lanac
-i backend izdaje SimpleShare JWT. Koraci 2–7 još nisu prošli. Konkretno, preusmjeravanje
+i backend izdaje ShareOrb JWT. Koraci 2–7 još nisu prošli. Konkretno, preusmjeravanje
 odjave iz §5 je u kodu ali **nije potvrđeno na uređaju**: posljednje mjerenje pokazalo je da
 telefon još izvršava stariji bundle (vidi posljednji pasus §11).
 
@@ -494,7 +496,7 @@ adb logcat -d | grep GoogleProvider
 ```
 
 ```
-Google login: package=app.shareorb.simpleshare signingSha1=54:DB:… webClientId=…  mode=ONLINE
+Google login: package=app.shareorb signingSha1=54:DB:… webClientId=…  mode=ONLINE
 ```
 
 `signingSha1` je **očitan iz APK-a koji trenutno radi na telefonu** — to je konačna istina o

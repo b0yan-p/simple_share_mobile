@@ -2,10 +2,10 @@ apply plugin: 'com.android.application'
 apply plugin: 'com.google.firebase.crashlytics'
 
 android {
-    namespace = "app.shareorb.simpleshare"
+    namespace = "app.shareorb"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.shareorb.simpleshare"
+        applicationId "app.shareorb"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

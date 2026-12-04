@@ -1,4 +1,4 @@
-import { SimpleShareIdbService } from '../services/simpleshare-idb.service';
+import { ShareOrbIdbService } from '../services/shareorb-idb.service';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, takeUntil, throwError } from 'rxjs';
@@ -31,7 +31,7 @@ const skipsAuth = (url: string): boolean =>
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (skipsAuth(req.url)) return next(req);
 
-  const database = inject(SimpleShareIdbService);
+  const database = inject(ShareOrbIdbService);
   if (database.blocked) return throwError(() => new Error('Session ended'));
   const cleanup = inject(DeletedAccountCleanup);
   const tokenService = inject(TokenStorageService);

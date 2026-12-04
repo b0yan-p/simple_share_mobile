@@ -11,7 +11,7 @@ import { PendingInvitationService } from './auth/services/pending-invitation.ser
 import { TokenStorageService } from './auth/services/token-storage.service';
 import { AppUpdateComponent } from './core/components/app-update/app-update.component';
 import { NetworkService } from './core/services/network.service';
-import { SimpleShareIdbService } from './core/services/simpleshare-idb.service';
+import { ShareOrbIdbService } from './core/services/shareorb-idb.service';
 import { ExpenseFacade } from './features/expenses/services/expense-facade.service';
 
 @Component({
@@ -22,7 +22,7 @@ import { ExpenseFacade } from './features/expenses/services/expense-facade.servi
 export class AppComponent implements OnInit {
   private readonly networkService = inject(NetworkService);
   private readonly cleanup = inject(DeletedAccountCleanup);
-  private readonly idb = inject(SimpleShareIdbService);
+  private readonly idb = inject(ShareOrbIdbService);
   private readonly expenseFacade = inject(ExpenseFacade);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);

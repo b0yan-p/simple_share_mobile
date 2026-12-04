@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { from, map, Observable } from 'rxjs';
-import { SimpleShareIdbService } from 'src/app/core/services/simpleshare-idb.service';
+import { ShareOrbIdbService } from 'src/app/core/services/shareorb-idb.service';
 import { GroupOverview } from '../models/group-overview.model';
 import { GroupListItem } from '../models/group.model';
 
@@ -14,7 +14,7 @@ export const RECENT_GROUPS_CACHE_KEY = 'recent';
   providedIn: 'root',
 })
 export class GroupIdbService {
-  private readonly idb = inject(SimpleShareIdbService);
+  private readonly idb = inject(ShareOrbIdbService);
   private readonly storeName = 'groups';
   private readonly overviewStoreName = 'group_overview';
 

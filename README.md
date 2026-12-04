@@ -1,7 +1,6 @@
-# simpleShare — mobilna aplikacija
+# ShareOrb — mobilna aplikacija
 
-Angular 20 (standalone) + Ionic 8 + Capacitor 8. Podržana platforma je Android;
-`ios/` folder ne postoji.
+Angular + Ionic 8 + Capacitor 8. Projekat uključuje Android i iOS aplikacije.
 
 ## Šta ti treba
 
@@ -128,20 +127,19 @@ link se otvara u aplikaciji umjesto u browseru.
 1. **Backend mora biti deployovan prvo.** Android provjeru radi **jednom, pri
    instalaciji** — čita `https://api.shareorb.app/.well-known/assetlinks.json`.
    Ako tada backend nije bio gore, provjera padne i **ne ponavlja se sama**.
-2. **Obriši staru aplikaciju.** `appId` je promijenjen sa `io.ionic.starter` na
-   `app.shareorb.simpleshare`, pa Android novu instalira kao odvojenu aplikaciju
-   — dvije ikone, i stara može presresti link.
+2. **Obriši staru aplikaciju.** Novi `appId` je `app.shareorb`; Android je instalira
+   kao odvojenu aplikaciju, pa stara može presresti link.
 
 ### Provjera
 
 ```bash
-adb shell pm get-app-links app.shareorb.simpleshare
+adb shell pm get-app-links app.shareorb
 ```
 
 Pored domena treba da piše `verified`. Ako ne piše, forsiraj ponovnu provjeru:
 
 ```bash
-adb shell pm verify-app-links --re-verify app.shareorb.simpleshare
+adb shell pm verify-app-links --re-verify app.shareorb
 ```
 
 Simulacija otvaranja linka:
