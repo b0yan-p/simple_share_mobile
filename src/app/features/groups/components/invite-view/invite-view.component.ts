@@ -65,8 +65,6 @@ export class InviteViewComponent implements OnInit {
 
     this.groupService.getGroupInvitation(this.groupId).subscribe({
       next: (invitation) => {
-        // TODO: the host is still a placeholder — there is no deep-link domain
-        // registered yet, so the path is real but the origin is not.
         this.inviteLink.set(`${this.clientUrl}/join/${invitation.token}`);
         this.loading.set(false);
       },

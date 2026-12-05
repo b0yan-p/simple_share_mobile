@@ -12,15 +12,14 @@ Angular + Ionic 8 + Capacitor 8. Projekat uključuje Android i iOS aplikacije.
 | adb         | iz Android SDK-a  | za instalaciju i provjeru linkova                 |
 
 > **Zamka sa Node verzijom.** Angular radi na Node 20, a **Capacitor CLI traži
-> Node ≥ 22**. Sa Node 20 svaka `npx cap ...` komanda pukne sa
-> `The Capacitor CLI requires NodeJS >=22.0.0`.
+> Node ≥ 24**. Sa Node 20 svaka `npx cap ...` komanda pukne sa
+> `The Capacitor CLI requires NodeJS >=24.0.0`.
 >
 > Rješenje je da za `cap` komande privremeno prebaciš verziju:
 >
 > ```bash
-> nvm use 22          # ili: export PATH="$HOME/.nvm/versions/node/v22.23.2/bin:$PATH"
+> nvm use 24          # ili: export PATH="$HOME/.nvm/versions/node/v22.23.2/bin:$PATH"
 > npx cap sync android
-> nvm use 20          # nazad za ng komande
 > ```
 
 Instalacija zavisnosti:
@@ -47,7 +46,7 @@ serveru. Deep link se, naravno, ne može testirati ovdje.
 |                | `environment.ts` (dev)      | `environment.prod.ts` (produkcija) |
 | -------------- | --------------------------- | ---------------------------------- |
 | API            | `http://localhost:5169/api` | `https://api.shareorb.app/api`     |
-| Invite linkovi | `http://localhost:4200`     | `https://api.shareorb.app`         |
+| Invite linkovi | `http://localhost:4200`     | `https://shareorb.app`             |
 
 `ng build` **već po default-u koristi produkcijsku konfiguraciju** — u
 `angular.json` build target ima `"defaultConfiguration": "production"`. Do
@@ -70,10 +69,9 @@ Najkraći put kad ti treba aplikacija na uređaju:
 
 ```bash
 npx ng build --configuration production   # produkcijski env (API + invite URL)
-nvm use 22
+nvm use 24
 npx cap sync android      # kopira www/ u Android projekat + registruje plugine
 npx cap run android       # buildu je i instalira na uređaj
-nvm use 20
 ```
 
 `cap run android` ponudi listu uređaja ako ih je više. Provjeri da je uređaj
@@ -89,7 +87,7 @@ Kad ti treba APK da ga nekome pošalješ:
 
 ```bash
 npx ng build --configuration production   # produkcijski env (API + invite URL)
-nvm use 22 && npx cap sync android
+nvm use 24 && npx cap sync android
 cd android && ./gradlew assembleDebug
 open app/build/outputs/apk/debug
 ```
@@ -97,7 +95,7 @@ open app/build/outputs/apk/debug
 Cijela komanda
 
 ```
-npx ng build --configuration production && nvm use 22 && npx cap sync android && cd android && ./gradlew assembleDebug && open app/build/outputs/apk/debug
+npx ng build --configuration production && nvm use 24 && npx cap sync android && cd android && ./gradlew assembleDebug && open app/build/outputs/apk/debug
 ```
 
 APK završi na:
@@ -116,17 +114,20 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 > `android/app/src/main/assets/public`, a tamo dolazi samo kroz `cap sync`. Bez
 > toga dobiješ APK sa starim web kodom, bez ikakve greške.
 
-## Deep linkovi (invite linkovi)
+## Deep linkovi
 
-Aplikacija je registrovana kao handler za `https://api.shareorb.app/join/*`
-(`android/app/src/main/AndroidManifest.xml`). Kad Android potvrdi domen, invite
-link se otvara u aplikaciji umjesto u browseru.
+Aplikacija preuzima `https://shareorb.app/join/*`, `/verify-email` i
+`/reset-password`. To je jedini podržani deep link domen. API ostaje na
+`api.shareorb.app`.
+
+Na iOS-u Debug i Release konfiguracije koriste Associated Domains. Potpisani
+provisioning profil mora imati tu mogućnost; `SceneDelegate` prosljeđuje link
+Capacitoru pri hladnom startu i dok aplikacija radi.
 
 ### Prije testiranja
 
-1. **Backend mora biti deployovan prvo.** Android provjeru radi **jednom, pri
-   instalaciji** — čita `https://api.shareorb.app/.well-known/assetlinks.json`.
-   Ako tada backend nije bio gore, provjera padne i **ne ponavlja se sama**.
+1. **Web association fajlovi moraju biti dostupni prije instalacije.** Android
+   provjerava `https://shareorb.app/.well-known/assetlinks.json`.
 2. **Obriši staru aplikaciju.** Novi `appId` je `app.shareorb`; Android je instalira
    kao odvojenu aplikaciju, pa stara može presresti link.
 
@@ -146,7 +147,7 @@ Simulacija otvaranja linka:
 
 ```bash
 adb shell am start -a android.intent.action.VIEW \
-  -d "https://api.shareorb.app/join/<token>"
+  -d "https://shareorb.app/join/<token>"
 ```
 
 Ručno: uzmi `Copy link` u aplikaciji, pošalji sebi (Viber, notes, bilo šta) i
@@ -155,14 +156,13 @@ mehanizam za linkove, pa nije validan test.
 
 ### Zašto Play Store build (još) ne radi
 
-`AppLinks:AndroidSha256Fingerprints` u backend konfiguraciji (`appsettings.json`)
-sadrži **samo debug potpis** sa razvojne mašine. Zato:
+Web `assetlinks.json` sadrži **samo debug potpis** sa razvojne mašine. Zato:
 
 - aplikacija instalirana odavde (`cap run android`, `assembleDebug`) — **radi**
 - APK potpisan za Play Store — **ne radi** dok se ne doda i taj potpis
 
-Potpis se uzima iz Play Console → App integrity → App signing i dopiše u istu
-listu. Oba potpisa tamo stoje istovremeno, to je normalno i očekivano.
+Potpis se uzima iz Play Console → App integrity → App signing i dodaje u web
+`assetlinks.json` uz postojeći debug potpis.
 
 Debug potpis lokalne mašine:
 

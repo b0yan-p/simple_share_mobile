@@ -12,9 +12,8 @@ type Stage = 'ready' | 'confirming' | 'confirmed' | 'failed';
 
 /**
  * Where the link in the confirmation email lands when the app is installed -
- * Android verifies https://<api host>/verify-email as an App Link and hands the
- * URL here instead of to a browser. Without the app, the same URL is answered
- * by the backend's own page, which does the same thing.
+ * Verified app links open this page when the app is installed. Without the app,
+ * the public website handles the same link.
  *
  * Opening a complete link automatically submits the confirmation token.
  * A failed request can be retried without reopening the email.

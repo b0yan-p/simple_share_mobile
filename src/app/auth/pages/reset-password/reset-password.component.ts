@@ -4,10 +4,11 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonContent, IonIcon, IonInput } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonInput, NavController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
 import { finalize, map } from 'rxjs';
+import { ToastService } from 'src/app/core/services/toast.service';
 import { PASSWORD_HINT, PASSWORD_PATTERN, passwordsMatch } from '../../password-policy';
 import { AuthService } from '../../services/auth.service';
 import { TokenStorageService } from '../../services/token-storage.service';
@@ -22,6 +23,8 @@ export class ResetPasswordComponent {
   private readonly auth = inject(AuthService);
   private readonly sessions = inject(TokenStorageService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly navController = inject(NavController);
+  private readonly toast = inject(ToastService);
 
   protected readonly link = toSignal(
     inject(ActivatedRoute).fragment.pipe(
@@ -84,7 +87,9 @@ export class ResetPasswordComponent {
         finalize(() => this.busy.set(false)),
       )
       .subscribe({
-        next: () => window.location.reload(),
+        next: (cleared) => {
+          if (!cleared) this.error.set('Could not sign out. Please try again.');
+        },
         error: () => this.error.set('Could not sign out. Please try again.'),
       });
   }
@@ -110,6 +115,16 @@ export class ResetPasswordComponent {
         next: () => {
           this.form.reset();
           this.done.set(true);
+          void this.navController
+            .navigateRoot('/login', { replaceUrl: true })
+            .then((navigated) => {
+              if (navigated) {
+                void this.toast.successToast('Password reset. Log in with your new password.');
+              }
+            })
+            .catch(() => {
+              // The success state still offers a link to login if navigation fails.
+            });
         },
         error: (error: unknown) => {
           if (

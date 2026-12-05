@@ -51,11 +51,8 @@ export class AppComponent implements OnInit {
   }
 
   /**
-   * Invite links are verified App Links, so Android hands the URL to the app
-   * instead of a browser. Both entry points are needed: appUrlOpen covers a
-   * link followed while the app is already running, and getLaunchUrl covers a
-   * cold start, where the event has already fired by the time this listener is
-   * registered.
+   * appUrlOpen handles a link while the app is running. getLaunchUrl handles a
+   * cold start if the event fired before the listener was registered.
    */
   private async initDeepLinks(): Promise<void> {
     if (!Capacitor.isNativePlatform()) {
@@ -73,6 +70,15 @@ export class AppComponent implements OnInit {
       void listener.remove();
     });
 
+    try {
+      if (sessionStorage.getItem('ignore-launch-url-on-reload') === '1') {
+        sessionStorage.removeItem('ignore-launch-url-on-reload');
+        return;
+      }
+    } catch {
+      // Storage availability must not prevent cold-start links.
+    }
+
     const launch = await App.getLaunchUrl();
     if (launch?.url) this.followDeepLink(launch.url);
   }
@@ -82,7 +88,19 @@ export class AppComponent implements OnInit {
    */
   private followDeepLink(url: string): void {
     try {
-      const { pathname, search, hash } = new URL(url);
+      const { origin, pathname, search, hash } = new URL(url);
+      if (origin !== 'https://shareorb.app') {
+        return;
+      }
+
+      if (
+        !/^\/join\/[A-Za-z0-9_-]{22}$/.test(pathname) &&
+        pathname !== '/verify-email' &&
+        pathname !== '/reset-password'
+      ) {
+        return;
+      }
+
       this.invitations.remember(pathname);
       if (pathname === '/reset-password') {
         void this.router.navigateByUrl(`${pathname}${hash}`, { skipLocationChange: true });

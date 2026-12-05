@@ -153,6 +153,11 @@ export class AuthService {
       if (!(await firstValueFrom(this.clearSession())))
         throw new Error('Session cleanup failed');
       if (!expired) this.invitations.clear();
+      try {
+        sessionStorage.setItem('ignore-launch-url-on-reload', '1');
+      } catch {
+        // Storage availability must not prevent sign out.
+      }
       window.location.replace(new URL('welcome', document.baseURI).href);
     } catch {
       const alert = await this.alerts.create({
