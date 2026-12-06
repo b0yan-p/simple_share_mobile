@@ -7,7 +7,7 @@ export const environment = {
   appVersion: '1.0.0',
 
   // baseAPIUrl: 'http://localhost:5169/api',
-  baseAPIUrl: 'http://192.168.100.232:5169/api',
+  baseAPIUrl: 'http://192.168.100.68:5169/api',
   clientUrl: 'http://localhost:4200',
 
   // baseAPIUrl: 'https://api.shareorb.app/api',

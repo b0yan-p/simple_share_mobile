@@ -14,6 +14,12 @@
   font-size: 22px;
 }
 
+.profile-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+}
+
 .profile-form {
   @include auth-fields.fields;
   --auth-purple: #7357e8;
@@ -24,7 +30,6 @@
 
 .profile-field {
   display: grid;
-  gap: 8px;
 
   .field-label {
     color: var(--ss-text-heading);

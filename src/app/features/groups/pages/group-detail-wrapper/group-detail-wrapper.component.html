@@ -8,22 +8,22 @@
       : coverImage.thumbnailSrc
     : '';
 
-<ion-header #toolbar class="ion-no-border" [class.cover-toolbar]="group">
+<ion-header #toolbar class="ion-no-border" [class.cover-toolbar]="!shell || group">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="groups" size="small" />
     </ion-buttons>
-    <ion-title class="">
-      <span class="compact-title">
-        @if (group) {
+    <ion-title>
+      @if (group) {
+        <span class="compact-title">
           <img
             [src]="coverImageUrl"
             alt=""
             (error)="coverImageUrl === coverImage?.src && failedCoverUrl.set(coverImageUrl)"
           />
-        }
-        <span>{{ group?.name ?? 'Group' }}</span>
-      </span>
+          <span>{{ group.name }}</span>
+        </span>
+      }
     </ion-title>
     @if (group) {
       <ion-buttons slot="end">
@@ -89,7 +89,7 @@
       />
     }
   } @else if (shellLoading()) {
-    <div class="ion-text-center ion-padding" role="status"><app-orb-loader /></div>
+    <div class="group-loading" role="status"><app-orb-loader /></div>
   } @else {
     <app-empty-state
       icon="alert-circle-outline"

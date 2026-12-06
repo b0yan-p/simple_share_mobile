@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { PendingInvitationService } from './pending-invitation.service';
 
-import { Router } from '@angular/router';
-import { AlertController } from '@ionic/angular/standalone';
+import { AlertController, NavController } from '@ionic/angular/standalone';
 import { catchError, first, firstValueFrom, from, Observable, of, switchMap } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ShareOrbIdbService } from '../../core/services/shareorb-idb.service';
@@ -17,6 +16,7 @@ import { RegisterInput } from '../models/register-input.model';
 import { RegisterResult } from '../models/register-result.model';
 import { GoogleAuthService } from './google-auth.service';
 import { AppleAuthService } from './apple-auth.service';
+import { authCompleteAnimation } from './auth-complete.animation';
 import { TokenStorageService } from './token-storage.service';
 
 @Injectable({
@@ -30,7 +30,7 @@ export class AuthService {
   private tokenStorage = inject(TokenStorageService);
   private googleAuth = inject(GoogleAuthService);
   private appleAuth = inject(AppleAuthService);
-  private router = inject(Router);
+  private navController = inject(NavController);
   private readonly invitations = inject(PendingInvitationService);
 
   private registerAPI = `${environment.baseAPIUrl}/auth/register`;
@@ -158,6 +158,11 @@ export class AuthService {
       } catch {
         // Storage availability must not prevent sign out.
       }
+      await this.navController.navigateRoot('/welcome', {
+        replaceUrl: true,
+        animated: true,
+        animation: authCompleteAnimation,
+      });
       window.location.replace(new URL('welcome', document.baseURI).href);
     } catch {
       const alert = await this.alerts.create({

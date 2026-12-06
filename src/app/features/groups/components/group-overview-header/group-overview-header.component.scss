@@ -52,6 +52,12 @@
   }
 }
 
+@media (min-width: 600px) and (max-width: 1024px) and (orientation: portrait) {
+  .cover {
+    height: calc(clamp(260px, 40vw, 320px) + var(--ion-safe-area-top, 0px));
+  }
+}
+
 @keyframes cover-shimmer {
   from {
     background-position: 0% 50%;

@@ -71,7 +71,10 @@ ion-tab-button {
     background-color: transparent;
     overflow: hidden;
     --ripple-color: var(--ss-primary);
-    transition: background-color 180ms ease;
+    transform: translateY(9px);
+    transition:
+      background-color 150ms ease,
+      transform 150ms ease;
 
     ion-ripple-effect {
       color: var(--ss-primary);
@@ -86,8 +89,9 @@ ion-tab-button {
 
   ion-label {
     display: block;
-    height: 0;
+    height: 16px;
     margin: 0;
+    margin-top: 3px;
     overflow: hidden;
     opacity: 0;
     transform: translateY(-3px);
@@ -96,20 +100,17 @@ ion-tab-button {
     line-height: 16px;
     white-space: nowrap;
     transition:
-      height 180ms ease,
-      margin-top 180ms ease,
       opacity 150ms ease,
-      transform 180ms ease;
+      transform 150ms ease;
   }
 
   &.tab-selected {
     .tab-icon {
       background-color: var(--ss-primary-subtle);
+      transform: translateY(0);
     }
 
     ion-label {
-      height: 16px;
-      margin-top: 3px;
       opacity: 1;
       transform: translateY(0);
     }

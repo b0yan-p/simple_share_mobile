@@ -9,14 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  ActivatedRoute,
-  NavigationCancel,
-  NavigationError,
-  NavigationStart,
-  Router,
-  RouterModule,
-} from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
@@ -77,7 +70,6 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
 
 @Component({
   selector: 'app-group-detail-wrapper',
-  host: { '[class.leaving-group-cover]': 'leavingGroupCover()' },
   templateUrl: './group-detail-wrapper.component.html',
   styleUrls: ['./group-detail-wrapper.component.scss'],
   standalone: true,
@@ -113,7 +105,6 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
 })
 export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewWillLeave {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private navController = inject(NavController);
   private groupFacade = inject(GroupFacade);
   private groupMemberFacade = inject(GroupMemberFacade);
@@ -124,7 +115,6 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
   protected networkService = inject(NetworkService);
   protected readonly failedCoverUrl = signal('');
   protected readonly coverActive = signal(true);
-  protected readonly leavingGroupCover = signal(false);
   readonly shellLoading = signal(true);
   readonly shellError = signal<string | null>(null);
   readonly membersError = signal<string | null>(null);
@@ -145,6 +135,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
     const distance = Math.max(1, cover.offsetHeight - header.offsetHeight);
     const progress = Math.max(0, Math.min(1, scrollTop / distance));
     header.style.setProperty('--cover-progress', String(progress));
+    header.classList.toggle('cover-toolbar-title-visible', progress > 0);
     header.classList.toggle('cover-toolbar-collapsed', progress === 1);
   }
 
@@ -154,7 +145,6 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
   /** Nexted once the overview + members pair for the current cycle has landed. */
   private readonly shellSettled = new Subject<void>();
 
-  title = 'Group';
   members: GroupMember[] = [];
 
   /**
@@ -207,12 +197,6 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
   );
 
   constructor() {
-    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
-      if (event instanceof NavigationStart) this.leavingGroupCover.set(true);
-      if (event instanceof NavigationCancel || event instanceof NavigationError)
-        this.leavingGroupCover.set(false);
-    });
-
     this.groupFacade.groupUpdated$.pipe(takeUntilDestroyed()).subscribe((groupId) => {
       if (groupId === this.route.snapshot.params['id']) this.refreshOverview();
     });
@@ -265,7 +249,6 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   /** Re-entering from a pushed page (expense detail) — go back to where we were. */
   ionViewWillEnter(): void {
-    this.leavingGroupCover.set(false);
     this.coverActive.set(true);
     this.restoreScroll(this.store.scrollTop());
   }

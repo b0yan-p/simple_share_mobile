@@ -61,6 +61,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+ion-app {
+  background: var(--ion-background-color);
+}
+
 // Typography styles moved to theme/components/_typography.scss
 
 // Tab bar styles moved to theme/components/_tab-bar.scss

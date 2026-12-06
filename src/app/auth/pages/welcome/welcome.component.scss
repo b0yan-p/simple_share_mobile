@@ -43,6 +43,23 @@
   }
 }
 
+@media (min-width: 600px) and (max-width: 1024px) and (orientation: portrait) {
+  :host ion-content {
+    --background:
+      linear-gradient(
+          to bottom,
+          transparent 38%,
+          rgba(52, 51, 125, 0.12) 54%,
+          rgba(52, 51, 125, 0.4) 65%,
+          rgba(52, 51, 125, 0.75) 75%,
+          rgba(52, 51, 125, 0.96) 82%,
+          #34337d 88%
+        )
+        center top / 100% 100% no-repeat,
+      url('/assets/images/login_background.png') center top / 112% auto no-repeat, #34337d;
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────────────────────────────────────

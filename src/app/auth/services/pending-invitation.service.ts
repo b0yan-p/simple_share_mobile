@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavController } from '@ionic/angular/standalone';
+import { authCompleteAnimation } from './auth-complete.animation';
 
 const STORAGE_KEY = 'pending-group-invitation';
 const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
@@ -13,7 +14,7 @@ interface PendingInvitation {
 /** Synchronous storage makes the invitation available before the first route guard. */
 @Injectable({ providedIn: 'root' })
 export class PendingInvitationService {
-  private readonly router = inject(Router);
+  private readonly navController = inject(NavController);
   private pending: PendingInvitation | null = this.restore();
 
   remember(url: string): void {
@@ -42,7 +43,11 @@ export class PendingInvitationService {
   }
 
   continueAfterAuth(returnUrl: string | null = null): Promise<boolean> {
-    return this.router.navigateByUrl(this.destination(returnUrl), { replaceUrl: true });
+    return this.navController.navigateRoot(this.destination(returnUrl), {
+      replaceUrl: true,
+      animated: true,
+      animation: authCompleteAnimation,
+    });
   }
 
   private safeReturnUrl(url: string | null): string | null {

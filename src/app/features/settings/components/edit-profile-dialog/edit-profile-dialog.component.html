@@ -30,7 +30,9 @@
     </ion-header>
     <ion-content>
       @if (state() === 'loading') {
-        <p class="ion-padding" role="status">Loading profile...</p>
+        <div class="profile-loading" role="status" aria-label="Loading profile">
+          <app-orb-loader />
+        </div>
       } @else if (state() === 'loadError') {
         <div class="ion-padding">
           <p role="alert">{{ error() }}</p>

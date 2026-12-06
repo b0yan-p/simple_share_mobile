@@ -1,12 +1,5 @@
 @use './../../../../../theme/variables.scss' as c;
 
-:host(.leaving-group-cover) {
-  ion-header,
-  app-group-overview-header {
-    visibility: hidden;
-  }
-}
-
 :host {
   .tab-segment {
     --background: transparent;
@@ -71,14 +64,13 @@
 .cover-toolbar {
   position: absolute;
   inset: 0 0 auto;
-  background: color-mix(
-    in srgb,
-    var(--ion-background-color) calc(var(--cover-progress, 0) * 100%),
-    transparent
-  );
 
   ion-toolbar {
-    --background: transparent;
+    --background: color-mix(
+      in srgb,
+      var(--ion-background-color) calc(var(--cover-progress, 0) * 100%),
+      transparent
+    );
   }
 
   &:not(.cover-toolbar-collapsed) {
@@ -94,6 +86,22 @@
 
   ion-title {
     opacity: var(--cover-progress, 0);
+    visibility: hidden;
+  }
+
+  &.cover-toolbar-title-visible ion-title {
+    visibility: visible;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1366px) {
+  .cover-toolbar:not(.cover-toolbar-collapsed) {
+    ion-back-button,
+    #group-menu-trigger {
+      --border-radius: 50%;
+      width: 48px;
+      height: 48px;
+    }
   }
 }
 
@@ -119,6 +127,12 @@
 
 .cover-toolbar + ion-content {
   --sticky-tabs-top: var(--group-toolbar-height, 0px);
+}
+
+.group-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
 }
 
 .tab-body {

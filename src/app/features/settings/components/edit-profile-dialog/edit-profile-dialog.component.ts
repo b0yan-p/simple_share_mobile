@@ -18,6 +18,7 @@ import { AdvanceInputDirective } from '../advance-input.directive';
 import { Subscription } from 'rxjs';
 import { ProfileService } from '../../services/profile.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
+import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 
 @Component({
   selector: 'app-edit-profile-dialog',
@@ -25,6 +26,7 @@ import { apiErrorMessage } from 'src/app/core/services/api-error';
   styleUrl: '../settings-form-dialog.scss',
   imports: [
     AdvanceInputDirective,
+    OrbLoaderComponent,
     ReactiveFormsModule,
     IonButton,
     IonButtons,
