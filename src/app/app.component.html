@@ -1,5 +1,6 @@
 <ion-app>
   <ion-router-outlet
+    (activate)="onRouteActivated()"
     [attr.inert]="update.required() ? '' : null"
     [attr.aria-hidden]="update.required() ? 'true' : null"
   />

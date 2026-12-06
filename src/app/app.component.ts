@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { App, URLOpenListenerEvent } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { catchError, combineLatest, filter, forkJoin, of, switchMap, takeUntil } from 'rxjs';
@@ -30,6 +31,9 @@ export class AppComponent implements OnInit {
   private readonly invitations = inject(PendingInvitationService);
   private readonly token$ = toObservable(this.session.token);
   private readonly online$ = toObservable(this.networkService.isOnline);
+  private routeActivated = false;
+  private launchLinkSettled = !Capacitor.isNativePlatform();
+  private splashDismissed = false;
 
   ngOnInit(): void {
     void this.initStatusBar();
@@ -50,6 +54,24 @@ export class AppComponent implements OnInit {
       .subscribe();
   }
 
+  onRouteActivated(): void {
+    this.routeActivated = true;
+    this.dismissSplashWhenReady();
+  }
+
+  private dismissSplashWhenReady(): void {
+    if (!this.routeActivated || !this.launchLinkSettled || this.splashDismissed) return;
+    this.splashDismissed = true;
+    // Let Ionic attach and paint the activated view before removing the native cover.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        void SplashScreen.hide().catch((error: unknown) =>
+          console.error('Could not hide the native splash screen', error),
+        );
+      });
+    });
+  }
+
   /**
    * appUrlOpen handles a link while the app is running. getLaunchUrl handles a
    * cold start if the event fired before the listener was registered.
@@ -58,35 +80,42 @@ export class AppComponent implements OnInit {
     if (!Capacitor.isNativePlatform()) {
       return;
     }
-
-    const listener = await App.addListener('appUrlOpen', (event: URLOpenListenerEvent) =>
-      this.followDeepLink(event.url),
-    );
-    if (this.destroyRef.destroyed) {
-      await listener.remove();
-      return;
-    }
-    this.destroyRef.onDestroy(() => {
-      void listener.remove();
-    });
-
     try {
-      if (sessionStorage.getItem('ignore-launch-url-on-reload') === '1') {
-        sessionStorage.removeItem('ignore-launch-url-on-reload');
+      const listener = await App.addListener(
+        'appUrlOpen',
+        (event: URLOpenListenerEvent) => void this.followDeepLink(event.url),
+      );
+      if (this.destroyRef.destroyed) {
+        await listener.remove();
         return;
       }
-    } catch {
-      // Storage availability must not prevent cold-start links.
-    }
+      this.destroyRef.onDestroy(() => {
+        void listener.remove();
+      });
 
-    const launch = await App.getLaunchUrl();
-    if (launch?.url) this.followDeepLink(launch.url);
+      try {
+        if (sessionStorage.getItem('ignore-launch-url-on-reload') === '1') {
+          sessionStorage.removeItem('ignore-launch-url-on-reload');
+          return;
+        }
+      } catch {
+        // Storage availability must not prevent cold-start links.
+      }
+
+      const launch = await App.getLaunchUrl();
+      if (launch?.url) await this.followDeepLink(launch.url);
+    } catch (error) {
+      console.error('Could not initialize deep links', error);
+    } finally {
+      this.launchLinkSettled = true;
+      this.dismissSplashWhenReady();
+    }
   }
 
   /**
    * Reset links carry credentials in the fragment and open without updating browser history.
    */
-  private followDeepLink(url: string): void {
+  private async followDeepLink(url: string): Promise<void> {
     try {
       const { origin, pathname, search, hash } = new URL(url);
       if (origin !== 'https://shareorb.app') {
@@ -103,11 +132,11 @@ export class AppComponent implements OnInit {
 
       this.invitations.remember(pathname);
       if (pathname === '/reset-password') {
-        void this.router.navigateByUrl(`${pathname}${hash}`, { skipLocationChange: true });
+        await this.router.navigateByUrl(`${pathname}${hash}`, { skipLocationChange: true });
         return;
       }
 
-      void this.router.navigateByUrl(`${pathname}${search}`);
+      await this.router.navigateByUrl(`${pathname}${search}`);
     } catch {
       // A malformed URL is nothing the app can act on.
     }

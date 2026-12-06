@@ -4,6 +4,14 @@ const config: CapacitorConfig = {
   appId: 'app.shareorb',
   appName: 'ShareOrb',
   webDir: 'www',
+  plugins: {
+    SplashScreen: {
+      launchAutoHide: false,
+      launchFadeOutDuration: 200,
+      backgroundColor: '#f7f6fb',
+      showSpinner: false,
+    },
+  },
 };
 
 export default config;

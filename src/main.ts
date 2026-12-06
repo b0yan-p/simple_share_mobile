@@ -16,6 +16,7 @@ import {
   provideZoneChangeDetection,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { SplashScreen } from '@capacitor/splash-screen';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { AuthBootstrapService } from './app/auth/services/auth-bootstrap.service';
@@ -61,4 +62,11 @@ bootstrapApplication(AppComponent, {
       })();
     }),
   ],
+}).catch((error: unknown) => {
+  console.error('Application startup failed', error);
+  // A failed initializer cannot leave the native launch screen over an empty WebView.
+  document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-content:center;gap:1rem;text-align:center;background:#f7f6fb;color:#1a1640;font-family:system-ui,sans-serif"><p>ShareOrb could not start.</p><button type="button" style="font:inherit;padding:.75rem 1rem" onclick="location.reload()">Try again</button></main>`;
+  void SplashScreen.hide().catch((hideError: unknown) =>
+    console.error('Could not hide the native splash screen', hideError),
+  );
 });
