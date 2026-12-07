@@ -73,3 +73,7 @@ Thumbs.db
 TECH-DEBT.md
 
 *.orig
+
+# Local Android release signing files
+/android/keystores/
+/android/keystore.properties

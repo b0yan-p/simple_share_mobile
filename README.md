@@ -114,6 +114,19 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 > `android/app/src/main/assets/public`, a tamo dolazi samo kroz `cap sync`. Bez
 > toga dobiješ APK sa starim web kodom, bez ikakve greške.
 
+## Release AAB and APK
+
+```bash
+ionic build --configuration=production && npx cap sync android && cd android && ./gradlew :app:bundleRelease :app:assembleRelease && open app/build/outputs/bundle/release/ && open app/build/outputs/apk/release/ && cd ..
+```
+
+## debug prod apk
+
+```bash
+ionic build --configuration=production && npx cap sync android && cd android && ./gradlew :app:assembleDebug && open app/build/outputs/apk/debug/ && cd ..
+
+```
+
 ## Deep linkovi
 
 Aplikacija preuzima `https://shareorb.app/join/*`, `/verify-email` i

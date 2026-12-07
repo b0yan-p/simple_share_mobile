@@ -5,6 +5,12 @@ const config: CapacitorConfig = {
   appName: 'ShareOrb',
   webDir: 'www',
   plugins: {
+    SocialLogin: {
+      providers: {
+        facebook: false,
+        twitter: false,
+      },
+    },
     SplashScreen: {
       launchAutoHide: false,
       launchFadeOutDuration: 200,

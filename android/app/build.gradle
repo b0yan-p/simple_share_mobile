@@ -1,6 +1,21 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.firebase.crashlytics'
 
+def releaseSigningFile = rootProject.file('keystore.properties')
+def releaseSigning = new Properties()
+if (releaseSigningFile.isFile()) {
+    releaseSigningFile.withInputStream { releaseSigning.load(it) }
+}
+
+def requiredSigningProperties = ['storeFile', 'keyAlias', 'storePassword', 'keyPassword']
+def missingSigningProperties = requiredSigningProperties.findAll {
+    !releaseSigning.getProperty(it, '').trim()
+}
+def releaseKeystore = releaseSigning.getProperty('storeFile', '').trim()
+def releaseKeystoreFile = releaseKeystore ? rootProject.file(releaseKeystore) : null
+def releaseSigningReady = releaseSigningFile.isFile() &&
+    missingSigningProperties.isEmpty() && releaseKeystoreFile.isFile()
+
 android {
     namespace = "app.shareorb"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,8 +23,8 @@ android {
         applicationId "app.shareorb"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,10 +32,40 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (releaseSigningReady) {
+        signingConfigs {
+            release {
+                storeFile releaseKeystoreFile
+                storePassword releaseSigning.getProperty('storePassword')
+                keyAlias releaseSigning.getProperty('keyAlias')
+                keyPassword releaseSigning.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
+            ndk.debugSymbolLevel = 'FULL'
+            if (releaseSigningReady) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        if (!releaseSigningReady) {
+            def details = []
+            if (!releaseSigningFile.isFile()) details.add('android/keystore.properties is missing')
+            if (!missingSigningProperties.isEmpty()) {
+                details.add("missing values: ${missingSigningProperties.join(', ')}")
+            }
+            if (releaseKeystore && !releaseKeystoreFile.isFile()) {
+                details.add("keystore file not found: ${releaseKeystore}")
+            }
+            throw new GradleException("Android release signing is incomplete (${details.join('; ')}). Fill in android/keystore.properties before building a release.")
         }
     }
 }
