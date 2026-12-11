@@ -4,6 +4,9 @@ const config: CapacitorConfig = {
   appId: 'app.shareorb',
   appName: 'ShareOrb',
   webDir: 'www',
+  ios: {
+    scheme: 'ShareOrb',
+  },
   plugins: {
     SocialLogin: {
       providers: {

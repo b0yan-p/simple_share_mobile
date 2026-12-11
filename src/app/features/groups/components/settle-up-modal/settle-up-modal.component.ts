@@ -15,7 +15,6 @@ import {
   IonInput,
   IonModal,
   IonSpinner,
-  IonTitle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular/standalone';
@@ -59,7 +58,6 @@ type AmountState =
     IonDatetime,
     IonIcon,
     IonSpinner,
-    IonTitle,
   ],
 })
 export class SettleUpModalComponent implements OnInit {

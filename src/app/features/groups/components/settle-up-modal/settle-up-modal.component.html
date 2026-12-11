@@ -1,5 +1,5 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
+  <ion-toolbar [class.settle-toolbar--back]="showBack">
     @if (showBack) {
       <ion-buttons slot="start">
         <ion-button
@@ -12,19 +12,18 @@
         </ion-button>
       </ion-buttons>
     }
-    <ion-title>Settle up</ion-title>
+    <h2 class="settle-title">Settle up</h2>
     <ion-buttons slot="end">
       <ion-button fill="clear" aria-label="Close" [disabled]="submitting" (click)="dismiss()">
         <ion-icon name="close-outline" slot="icon-only" class="close-icon" />
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
+  <p class="sheet-subtitle">Record a payment between members</p>
 </ion-header>
 
 <ion-content>
   <div class="sheet-body">
-    <p class="sheet-subtitle">Record a payment between members</p>
-
     <!-- ─── Payment direction ─── -->
     <div class="direction-card">
       <div class="direction-party">

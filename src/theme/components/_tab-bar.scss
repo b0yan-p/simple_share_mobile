@@ -1,13 +1,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Tab bar & Segment
 //
-// 1. ion-tab-bar  — floating pill at bottom (Home / Groups / Stats / Profile)
-// 2. ion-segment.tab-segment — underline style (Overview / Expenses / Balances)
-// 3. ion-segment  — default pill style (wizard toggles: Equal/Custom, One/Multiple)
+// 1. ion-tab-bar: floating pill at bottom (Home / Groups / Stats / Profile)
+// 2. ion-segment.tab-segment: underline style (Overview / Expenses / Balances)
+// 3. ion-segment: default pill style (wizard toggles: Equal/Custom, One/Multiple)
 // ─────────────────────────────────────────────────────────────────────────────
 @use '../variables' as c;
 
 // ─── 1. Bottom tab bar ───────────────────────────────────────────────────────
+app-layout-wrapper {
+  --ss-tab-bar-height: 56px;
+  --ss-tab-bar-bottom: var(--ion-safe-area-bottom, 0px);
+}
+
 ion-tab-bar {
   // Floating pill
   background: var(--ss-surface);
@@ -16,26 +21,21 @@ ion-tab-bar {
   box-shadow: var(--ss-shadow-md);
   overflow: hidden;
 
-  margin-inline: 16px;
-
   // Center the pill and cap its width so the five items don't spread out
   // edge-to-edge on wider screens.
-  max-width: 480px;
+  // Ionic's shadow-root content-box !important takes precedence over host
+  // overrides, so subtract the 12px horizontal padding from both widths.
+  max-width: calc(480px - 12px);
   margin-inline: auto;
-  width: calc(100% - 32px);
-  margin-top: 4px;
+  width: calc(100% - 32px - 12px);
 
-  // Keep the pill a fixed height and push it above the home indicator by
-  // adding the safe-area inset to the outer margin. Ionic's default injects
-  // `padding-bottom: var(--ion-safe-area-bottom)` *inside* the bar, which
-  // inflates its height and pushes the icons up — zero it out here.
-  margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  // Keep the system inset outside the fixed-height pill. Ionic resolves both
+  // Capacitor's native inset variables and the browser's safe area values.
+  margin-bottom: var(--ss-tab-bar-bottom);
   padding: 0 6px;
-  --padding-top: 0;
-  --padding-bottom: 0;
 
-  height: 64px;
-  min-height: 64px;
+  height: var(--ss-tab-bar-height);
+  min-height: var(--ss-tab-bar-height);
   contain: layout style;
 
   // Hidden during focused flows (e.g. the expense wizard).
@@ -51,7 +51,7 @@ ion-tab-button {
   --color-selected: var(--ss-primary);
   flex: 1 1 0;
   min-width: 0;
-  height: 56px;
+  height: 48px;
   margin-block: 4px;
 
   &::part(native) {
@@ -59,78 +59,160 @@ ion-tab-button {
     border-radius: 999px;
   }
 
-  .tab-icon {
+  // A fixed canvas keeps label visibility independent of Ionic's flex layout.
+  .tab-content {
     position: relative;
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 40px;
+  }
+
+  .tab-icon {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
     width: 52px;
-    height: 32px;
     border-radius: 999px;
     background-color: transparent;
-    overflow: hidden;
-    --ripple-color: var(--ss-primary);
+    overflow: visible;
     transform: translateY(9px);
-    transition:
-      background-color 150ms ease,
-      transform 150ms ease;
+    transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
 
-    ion-ripple-effect {
-      color: var(--ss-primary);
+    // Keep both SVGs mounted so selecting a tab does not replace its artwork.
+    .tab-icon-glyph {
+      display: grid;
+      width: 24px;
+      height: 24px;
     }
 
     ion-icon {
+      grid-area: 1 / 1;
       width: 24px;
       height: 24px;
       font-size: 24px;
+      transition: opacity 150ms ease;
+    }
+
+    .tab-icon-inactive {
+      color: var(--ss-text);
+      opacity: 1;
+    }
+
+    .tab-icon-active {
+      color: var(--ss-primary);
+      opacity: 0;
     }
   }
 
-  ion-label {
+  .tab-label {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
     display: block;
+    color: var(--ss-primary);
     height: 16px;
     margin: 0;
-    margin-top: 3px;
     overflow: hidden;
     opacity: 0;
-    transform: translateY(-3px);
+    transform: translateY(6px);
     font-size: 12px;
     font-weight: 500;
     line-height: 16px;
     white-space: nowrap;
     transition:
-      opacity 150ms ease,
-      transform 150ms ease;
+      opacity 280ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   &.tab-selected {
     .tab-icon {
-      background-color: var(--ss-primary-subtle);
       transform: translateY(0);
+
+      // Scale the artwork independently from the wrapper's vertical transition.
+      &.tab-icon--pop .tab-icon-glyph {
+        animation: tab-icon-scale-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .tab-icon-inactive {
+        opacity: 0;
+      }
+
+      .tab-icon-active {
+        opacity: 1;
+      }
     }
 
-    ion-label {
+    .tab-label {
       opacity: 1;
       transform: translateY(0);
     }
   }
 }
 
+// Start at the resting scale to avoid a jump on the first animation frame.
+@keyframes tab-icon-scale-pop {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ion-tab-button.tab-selected .tab-icon.tab-icon--pop .tab-icon-glyph {
+    animation: none;
+  }
+
   ion-tab-button .tab-icon,
-  ion-tab-button ion-label {
+  ion-tab-button .tab-icon ion-icon,
+  ion-tab-button .tab-label {
     transition: none;
   }
 }
 
-// ─── Scroll content padding ───────────────────────────────────────────────────
-// Prevents last content items from being hidden behind the floating tab bar.
-ion-content {
-  --padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+// Fixed actions need their own offset because scroll padding does not move them.
+app-layout-wrapper
+  > ion-tabs.floating-tabs-visible
+  > .tabs-inner
+  > ion-router-outlet
+  > .ion-page
+  > ion-content
+  > ion-fab[slot='fixed'][vertical='bottom'] {
+  bottom: calc(
+    var(--ss-tab-bar-height) + var(--ss-tab-bar-bottom) + var(--ss-fab-bottom-gap, 16px)
+  );
 }
 
-// ─── 2. Segment — underline style (.tab-segment) ─────────────────────────────
+// Target only routed pages beneath the visible bar, excluding modal content.
+// Preserve Ionic's content offsets and existing page padding without adding
+// a second safe-area inset to pages that already account for it.
+app-layout-wrapper
+  > ion-tabs.floating-tabs-visible
+  > .tabs-inner
+  > ion-router-outlet
+  > .ion-page
+  > ion-content::part(scroll) {
+  padding-bottom: max(
+    calc(
+      var(--padding-bottom, 0px) + var(--keyboard-offset, 0px) + var(--offset-bottom, 0px) +
+        var(--internal-content-safe-area-padding-bottom, 0px)
+    ),
+    calc(var(--ss-tab-bar-height) + var(--ss-tab-bar-bottom) + var(--ion-padding, 16px))
+  );
+}
+
+// ─── 2. Segment: underline style (.tab-segment) ─────────────────────────────
 // Used in group detail: Overview / Expenses / Balances.
 // Clean underline with no background pill.
 ion-segment.tab-segment {
@@ -167,7 +249,7 @@ ion-segment.tab-segment {
   }
 }
 
-// ─── 3. Segment — default pill style (wizard toggles) ────────────────────────
+// ─── 3. Segment: default pill style (wizard toggles) ────────────────────────
 // Used in expense wizard: Equal/Custom split, One person/Multiple.
 ion-segment:not(.tab-segment) {
   --background: var(--ss-surface);

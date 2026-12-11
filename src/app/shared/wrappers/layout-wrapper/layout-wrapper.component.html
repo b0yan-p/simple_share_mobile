@@ -1,4 +1,4 @@
-<ion-tabs #tabs>
+<ion-tabs #tabs [class.floating-tabs-visible]="uiService.tabBarVisible()">
   <ion-tab-bar slot="bottom" [class.tab-bar--hidden]="!uiService.tabBarVisible()">
     @for (item of tabItems; track item.name) {
       <ion-tab-button
@@ -7,15 +7,20 @@
         [attr.aria-label]="item.label"
         layout="icon-top"
       >
-        <span class="tab-icon ion-activatable" aria-hidden="true">
-          <ion-ripple-effect />
-          @if (tabs.tabBar?.selectedTab === item.name) {
-            <ion-icon [src]="item.activeIcon" />
-          } @else {
-            <ion-icon [src]="item.icon" />
-          }
+        <span class="tab-content" aria-hidden="true">
+          <span
+            class="tab-icon"
+            [class.tab-icon--pop]="poppingTab() === item.name"
+            (animationend)="onTabPopEnd(item.name)"
+            aria-hidden="true"
+          >
+            <span class="tab-icon-glyph">
+              <ion-icon class="tab-icon-inactive" [src]="item.icon" />
+              <ion-icon class="tab-icon-active" [src]="item.activeIcon" />
+            </span>
+          </span>
+          <span class="tab-label">{{ item.label }}</span>
         </span>
-        <ion-label>{{ item.label }}</ion-label>
       </ion-tab-button>
     }
   </ion-tab-bar>

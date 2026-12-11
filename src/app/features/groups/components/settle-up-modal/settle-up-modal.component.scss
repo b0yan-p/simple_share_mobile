@@ -12,10 +12,22 @@ ion-header ion-toolbar {
   ion-button {
     --color: #{c.$text-light};
   }
+}
 
-  ion-title {
-    text-align: start;
-  }
+.settle-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  color: c.$text-light;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.settle-toolbar--back .settle-title {
+  margin-inline-start: 8px;
 }
 
 ion-content {
@@ -37,10 +49,11 @@ ion-content {
 }
 
 .sheet-subtitle {
-  margin: 0 0 20px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: c.$text;
+  margin: 0;
+  padding: 0 24px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: c.$text-light;
 }
 
 // ─── Payment direction ────────────────────────────────────────────────────────

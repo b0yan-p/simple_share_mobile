@@ -1,4 +1,42 @@
 :host,
 ion-tabs {
-  background: var(--ion-background-color);
+  background: transparent;
+}
+
+ion-tab-bar {
+  // Overlay only the pill, leaving the surrounding page available for scrolling.
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+}
+
+ion-tabs.floating-tabs-visible::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  // Reuse the resolved inset, with a small overlap behind the opaque pill.
+  height: calc(var(--ss-tab-bar-bottom, 0px) + 8px);
+  // Ionic's tab bar is at 10; routed content is below this layer.
+  z-index: 9;
+  pointer-events: none;
+
+  // Fallback also fades in smoothly when either blur or masking is unavailable.
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--ion-background-color-rgb), 0) 0%,
+    rgba(var(--ion-background-color-rgb), 0.65) 80%
+  );
+
+  @supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) and
+    (
+      (mask-image: linear-gradient(transparent, black)) or
+        (-webkit-mask-image: linear-gradient(transparent, black))
+    ) {
+    background: rgba(var(--ion-background-color-rgb), 0.65);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 80%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 80%);
+  }
 }
