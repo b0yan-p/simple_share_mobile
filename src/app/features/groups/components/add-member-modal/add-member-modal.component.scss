@@ -351,3 +351,11 @@ ion-content {
   font-size: 16px;
   font-weight: 600;
 }
+
+ion-content.ios .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: 8px;
+  background: c.$bg;
+}

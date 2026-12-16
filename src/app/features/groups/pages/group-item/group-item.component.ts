@@ -96,6 +96,14 @@ export class GroupItemComponent implements OnInit {
     addIcons({ peopleOutline, informationCircleOutline, gitNetworkOutline });
   }
 
+  ionViewWillEnter(): void {
+    this.uiService.tabBarVisible.set(false);
+  }
+
+  ionViewWillLeave(): void {
+    this.uiService.tabBarVisible.set(true);
+  }
+
   ngOnInit() {
     if (this.route.snapshot.params['id'] === 'new') {
       this.loading.set(false);

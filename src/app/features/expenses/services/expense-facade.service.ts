@@ -296,7 +296,9 @@ export class ExpenseFacade {
       })
       .pipe(
         concatMap(() =>
-          this.networkService.isOnline() ? this.syncPendingExpenses() : of(void 0),
+          this.networkService.isOnline()
+            ? this.syncPendingExpenses(payload.clientExpenseId)
+            : of(void 0),
         ),
         concatMap(() => this.idb.getPendingExpense(payload.clientExpenseId)),
         concatMap((pending) =>
@@ -385,7 +387,7 @@ export class ExpenseFacade {
     );
   }
 
-  syncPendingExpenses(): Observable<void> {
+  syncPendingExpenses(creatingId?: string): Observable<void> {
     return defer(() => {
       if (this.syncing || this.database.blocked) return of(void 0);
       this.syncing = true;
@@ -442,8 +444,11 @@ export class ExpenseFacade {
             ),
             toArray(),
             tap((results) => {
-              const synced = results.filter(Boolean).length;
-              const failed = results.length - synced;
+              // The expense form confirms the current save separately.
+              const synced = results.filter(
+                (ok, i) => ok && pending[i].tempId !== creatingId,
+              ).length;
+              const failed = results.filter((ok) => !ok).length;
               if (synced > 0) {
                 this.toastService.successToast(
                   `${synced} pending expense${synced > 1 ? 's' : ''} synced successfully`,

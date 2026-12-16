@@ -82,10 +82,11 @@ export class ActivityService extends BaseService<ActivityListItem> {
 
     switch (item.type) {
       case ActivityType.ExpenseCreated:
-        return this.withGroup(item, [
-          this.bold(item.actorName),
-          this.plain(` added "${expenseItem}"`),
-        ]);
+        return this.withGroup(
+          item,
+          [this.bold(item.actorName), this.plain(` added "${expenseItem}"`)],
+          'to',
+        );
 
       case ActivityType.ExpenseUpdated: {
         const data: ActivityExpenseUpdateData = item.data as any;
@@ -97,10 +98,11 @@ export class ActivityService extends BaseService<ActivityListItem> {
       }
 
       case ActivityType.ExpenseDeleted:
-        return this.withGroup(item, [
-          this.bold(item.actorName),
-          this.plain(` deleted "${expenseItem}"`),
-        ]);
+        return this.withGroup(
+          item,
+          [this.bold(item.actorName), this.plain(` deleted "${expenseItem}"`)],
+          'from',
+        );
 
       default:
         return [];
@@ -111,7 +113,7 @@ export class ActivityService extends BaseService<ActivityListItem> {
     const data: ActivitySettleUpData = item.data as any;
     return this.withGroup(item, [
       this.bold(data.fromMemberName),
-      this.plain(` paid to ${data.toMemberName}`),
+      this.plain(` paid ${data.toMemberName}`),
     ]);
   }
 
@@ -119,10 +121,11 @@ export class ActivityService extends BaseService<ActivityListItem> {
     const data = item.data as ActivityMemberData;
 
     if (item.type === ActivityType.MemberAddedToGroup)
-      return this.withGroup(item, [
-        this.bold(item.actorName),
-        this.plain(` added ${data.targetMemberName}`),
-      ]);
+      return this.withGroup(
+        item,
+        [this.bold(item.actorName), this.plain(` added ${data.targetMemberName}`)],
+        'to',
+      );
     else
       return this.withGroup(
         item,
@@ -163,12 +166,12 @@ export class ActivityService extends BaseService<ActivityListItem> {
                         (You owe BAM 10.22)
                         (Yesterday, 23:30)
 
-        - Delete    - You deleted "Water" in "Group 1"
+        - Delete    - You deleted "Water" from "Group 1"
                         (You get back $4)
                         (Yesterday, 23:30)
 
     2. Settle
-        - USER_A paid to USER_B - You paid John in "Group 1"
+        - USER_A paid USER_B - You paid John in "Group 1"
                                     (You paid $0.18)
                                     (2 days ago, 23:30)
 
