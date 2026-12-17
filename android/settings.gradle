@@ -3,3 +3,16 @@ include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 
 apply from: 'capacitor.settings.gradle'
+// Secure Storage still requests a default ProGuard file removed in AGP 9.
+// Keep the plugin's project directory and sources intact across npm installs.
+def storage = project(':capacitor-secure-storage-plugin')
+def original = storage.buildFile.getText('UTF-8')
+if (original.contains("'proguard-android.txt'")) {
+    def script = file('build/compat/secure-storage.gradle')
+    script.parentFile.mkdirs()
+    def updated = original.replace("'proguard-android.txt'", "'proguard-android-optimize.txt'")
+    if (!script.exists() || script.getText('UTF-8') != updated) {
+        script.setText(updated, 'UTF-8')
+    }
+    storage.buildFileName = storage.projectDir.toPath().relativize(script.toPath()).toString()
+}

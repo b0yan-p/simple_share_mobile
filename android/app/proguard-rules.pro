@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capgo DependencyAvailabilityChecker loads this Google sign-in class by name.
+-keep,allowoptimization class com.google.android.gms.common.api.ApiException
