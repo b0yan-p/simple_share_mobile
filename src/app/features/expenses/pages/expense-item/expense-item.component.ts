@@ -112,6 +112,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
   expenseId = '';
   pendingMode = false;
   pendingTempId = '';
+  readonly editingSettleUp = signal(false);
 
   /** Members could not be loaded from either the network or the cache. */
   readonly membersError = signal(false);
@@ -239,6 +240,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
     this.pendingTempId = params['pendingId'] ?? '';
     this.editMode = !!this.expenseId;
     this.pendingMode = !!this.pendingTempId;
+    if (!this.editMode) this.editingSettleUp.set(false);
 
     // Returning from the payer / split editor , the draft (and therefore the
     // members and the amounts) is already in place, so leave it alone.
@@ -460,7 +462,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
   }
 
   private openEditor(kind: AllocationKind): void {
-    if (!this.draftStore.draft()) return;
+    if (!this.draftStore.draft() || this.editingSettleUp()) return;
 
     this.navigatingToEditor = true;
     this.router.navigate([
@@ -535,6 +537,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
   private loadExpenseData(key: string, members: GroupMember[]): void {
     this.expenseService.getExpense(this.groupId, this.expenseId).subscribe({
       next: (expense) => {
+        this.editingSettleUp.set(expense.isSettleUp);
         this.draftStore.hydrate(key, this.groupId, members, {
           id: expense.id,
           description: expense.description,

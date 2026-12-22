@@ -109,7 +109,10 @@
           type="button"
           class="detail-row"
           [class.detail-row--error]="payerError()"
-          [attr.aria-label]="'Paid by ' + paidByRow().primary + '. Change who paid.'"
+          [disabled]="editingSettleUp()"
+          [attr.aria-label]="
+            'Paid by ' + paidByRow().primary + (editingSettleUp() ? '' : '. Change who paid.')
+          "
           (click)="openPayers()"
         >
           <span class="icon-tile icon-tile--purple" aria-hidden="true">
@@ -127,11 +130,13 @@
               <span class="detail-row__hint">{{ paidByRow().secondary }}</span>
             }
           </span>
-          <ion-icon
-            class="detail-row__chevron"
-            name="chevron-forward-outline"
-            aria-hidden="true"
-          />
+          @if (!editingSettleUp()) {
+            <ion-icon
+              class="detail-row__chevron"
+              name="chevron-forward-outline"
+              aria-hidden="true"
+            />
+          }
         </button>
 
         <div class="detail-card__divider"></div>
@@ -140,7 +145,12 @@
           type="button"
           class="detail-row"
           [class.detail-row--error]="splitError()"
-          [attr.aria-label]="'Split between ' + splitRow().primary + '. Change the split.'"
+          [disabled]="editingSettleUp()"
+          [attr.aria-label]="
+            'Split between ' +
+            splitRow().primary +
+            (editingSettleUp() ? '' : '. Change the split.')
+          "
           (click)="openSplit()"
         >
           <span class="icon-tile icon-tile--teal" aria-hidden="true">
@@ -158,11 +168,13 @@
               <span class="detail-row__hint">{{ splitRow().secondary }}</span>
             }
           </span>
-          <ion-icon
-            class="detail-row__chevron"
-            name="chevron-forward-outline"
-            aria-hidden="true"
-          />
+          @if (!editingSettleUp()) {
+            <ion-icon
+              class="detail-row__chevron"
+              name="chevron-forward-outline"
+              aria-hidden="true"
+            />
+          }
         </button>
       </div>
 
