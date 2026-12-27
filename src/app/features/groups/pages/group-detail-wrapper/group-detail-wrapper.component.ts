@@ -1,3 +1,4 @@
+import { changes } from 'src/app/core/services/push.service';
 import { AsyncPipe } from '@angular/common';
 import {
   Component,
@@ -196,7 +197,29 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
     takeUntilDestroyed(),
   );
 
+  readonly pushRevoked = signal(false);
   constructor() {
+    changes.pipe(takeUntilDestroyed()).subscribe((n) => {
+      if (n.groupId === this.route.snapshot.params['id'] && n.destination === 'groups')
+        this.pushRevoked.set(true);
+      if (!this.networkService.isOnline()) return;
+      if (
+        this.route.snapshot.params['id'] === n.groupId &&
+        this.store.groupId() === n.groupId &&
+        n.destination !== 'groups'
+      )
+        this.onRefresh().subscribe({ error: () => undefined });
+    });
+    this.route.queryParams.pipe(takeUntilDestroyed()).subscribe((q) => {
+      if (!q['push']) return;
+      const id = this.route.snapshot.params['id'];
+      this.store.enter(id);
+      if (q['push'] === 'members')
+        this.groupFacade
+          .loadGroupOverview(id)
+          .subscribe((g) => void this.openMembers(g?.currentMemberId ?? null));
+      else this.store.activeTab.set(q['push'] === 'balance' ? 'balance' : 'expenses');
+    });
     this.groupFacade.groupUpdated$.pipe(takeUntilDestroyed()).subscribe((groupId) => {
       if (groupId === this.route.snapshot.params['id']) this.refreshOverview();
     });

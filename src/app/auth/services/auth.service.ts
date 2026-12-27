@@ -1,3 +1,4 @@
+import { PushService } from 'src/app/core/services/push.service';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { PendingInvitationService } from './pending-invitation.service';
@@ -23,6 +24,7 @@ import { TokenStorageService } from './token-storage.service';
   providedIn: 'root',
 })
 export class AuthService {
+  readonly push = inject(PushService);
   private database = inject(ShareOrbIdbService);
   private alerts = inject(AlertController);
   private ending = false;
@@ -121,7 +123,9 @@ export class AuthService {
     return this.http.post<{ nonce: string }>(`${this.appleLoginAPI}/nonce`, {}).pipe(
       first(),
       switchMap(({ nonce }) => this.appleAuth.signIn(nonce)),
-      switchMap((input: AppleLoginInput) => this.http.post<LoginUser>(this.appleLoginAPI, input)),
+      switchMap((input: AppleLoginInput) =>
+        this.http.post<LoginUser>(this.appleLoginAPI, input),
+      ),
       first(),
       switchMap((res) => this.tokenStorage.setUser(res)),
       switchMap((res) => this.tokenStorage.setAccessToken(res.token)),
@@ -150,6 +154,7 @@ export class AuthService {
           if ((await alert.onDidDismiss()).role !== 'confirm') return;
         }
       }
+      await this.push.logout();
       if (!(await firstValueFrom(this.clearSession())))
         throw new Error('Session cleanup failed');
       if (!expired) this.invitations.clear();

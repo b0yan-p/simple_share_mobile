@@ -1,4 +1,4 @@
-@let shell = shell$ | async;
+@let shell = pushRevoked() ? null : (shell$ | async);
 @let group = shell?.group ?? null;
 @let coverImage = shell?.coverImage;
 @let coverImageUrl =

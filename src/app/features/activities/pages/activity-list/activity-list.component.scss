@@ -1,0 +1,49 @@
+.push-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: calc(100% - 32px);
+  min-height: 88px;
+  margin: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--ss-primary);
+  border-radius: 22px;
+  background: var(--ss-primary-subtle);
+  color: var(--ss-text-heading);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ss-primary);
+    outline-offset: 2px;
+  }
+
+  &__icon {
+    flex: none;
+    font-size: 32px;
+    color: var(--ss-primary-hover);
+  }
+
+  &__copy {
+    display: grid;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ss-text);
+
+    strong {
+      font-size: 17px;
+      line-height: 1.2;
+      color: var(--ss-text-heading);
+    }
+  }
+
+  &__chevron {
+    flex: none;
+    font-size: 24px;
+    color: var(--ss-text);
+  }
+}

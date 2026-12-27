@@ -1,3 +1,4 @@
+import { PushService } from 'src/app/core/services/push.service';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AppLauncher } from '@capacitor/app-launcher';
@@ -76,6 +77,7 @@ type SettingsSection = {
   ],
 })
 export class SettingsComponent {
+  readonly push = inject(PushService);
   protected readonly appVersion = environment.appVersion;
   private readonly auth = inject(AuthService);
   protected readonly user = inject(TokenStorageService).user;

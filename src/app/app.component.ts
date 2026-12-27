@@ -1,3 +1,4 @@
+import { PushService } from 'src/app/core/services/push.service';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -21,6 +22,7 @@ import { ExpenseFacade } from './features/expenses/services/expense-facade.servi
   imports: [IonApp, IonRouterOutlet, AppUpdateComponent],
 })
 export class AppComponent implements OnInit {
+  readonly push = inject(PushService);
   private readonly networkService = inject(NetworkService);
   private readonly cleanup = inject(DeletedAccountCleanup);
   private readonly idb = inject(ShareOrbIdbService);
@@ -62,6 +64,7 @@ export class AppComponent implements OnInit {
   private dismissSplashWhenReady(): void {
     if (!this.routeActivated || !this.launchLinkSettled || this.splashDismissed) return;
     this.splashDismissed = true;
+    this.push.start();
     // Let Ionic attach and paint the activated view before removing the native cover.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {

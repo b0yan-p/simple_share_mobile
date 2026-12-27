@@ -112,3 +112,10 @@ ion-modal.update-optional .ion-delegate-host {
   height: auto;
   overflow-y: auto;
 }
+
+ion-modal.push-prompt {
+  --width: min(90%, 380px);
+  --height: auto;
+  --max-height: 90%;
+  --border-radius: 20px;
+}

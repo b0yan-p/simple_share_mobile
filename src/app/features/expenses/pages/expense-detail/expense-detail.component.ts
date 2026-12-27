@@ -1,3 +1,5 @@
+import { changes } from 'src/app/core/services/push.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -96,6 +98,21 @@ export class ExpenseDetailComponent implements OnInit {
     },
   ];
 
+  private readonly pushRefresh = changes.pipe(takeUntilDestroyed()).subscribe((n) => {
+    if (n.groupId !== this.groupId) return;
+    if (
+      n.destination === 'groups' ||
+      (n.expenseId === this.expenseId && n.destination !== 'detail')
+    ) {
+      this.expense.set(null);
+      this.loadError.set('This expense is no longer available.');
+      return;
+    }
+    if (n.expenseId === this.expenseId && n.destination === 'detail' && navigator.onLine)
+      this.expenseService
+        .getExpense(this.groupId, this.expenseId)
+        .subscribe({ next: (e) => this.expense.set(e), error: () => undefined });
+  });
   ngOnInit(): void {
     this.groupId = this.route.snapshot.params['id'];
     this.expenseId = this.route.snapshot.params['expenseId'];

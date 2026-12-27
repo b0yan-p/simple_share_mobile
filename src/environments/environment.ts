@@ -7,11 +7,11 @@ export const environment = {
   appVersion: '1.0.0',
 
   // baseAPIUrl: 'http://localhost:5169/api',
-  baseAPIUrl: 'http://192.168.100.36:5169/api',
-  clientUrl: 'http://localhost:4200',
+  baseAPIUrl: 'https://0lwxdf12-5169.eun1.devtunnels.ms/api',
+  // clientUrl: 'http://localhost:4200',
 
   // baseAPIUrl: 'https://api.shareorb.app/api',
-  // clientUrl: 'https://shareorb.app',
+  clientUrl: 'https://shareorb.app',
 
   firebase: {
     // If we have optional update and user says "Later", we will not show the update prompt again for this many hours.

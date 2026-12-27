@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { PushService } from '../../core/services/push.service';
 import { deleteDB } from 'idb';
 import { firstValueFrom, ReplaySubject } from 'rxjs';
 import { ShareOrbIdbService } from '../../core/services/shareorb-idb.service';
@@ -13,6 +14,7 @@ const appleWarningKey = 'account-deletion-apple-revocation-warning';
 
 @Injectable({ providedIn: 'root' })
 export class DeletedAccountCleanup {
+  private readonly push = inject(PushService);
   private readonly storage = inject(TokenStorageService);
   private readonly invitations = inject(PendingInvitationService);
   private readonly google = inject(GoogleAuthService);
@@ -34,6 +36,7 @@ export class DeletedAccountCleanup {
     localStorage.setItem(pendingKey, showSuccess ? 'confirmed' : 'revoked');
     if (!appleRevocationConfirmed) sessionStorage.setItem(appleWarningKey, '1');
     this.ended.next();
+    void this.push.logout(true);
     this.google.signOut().subscribe({ error: () => {} });
     this.apple.signOut(true).subscribe({ error: () => {} });
     this.finishing = this.clearAndLeave();

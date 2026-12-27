@@ -10,7 +10,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window = UIWindow(windowScene: windowScene)
         // Match the app surface behind the resized web view.
         window?.backgroundColor = UIColor(red: 247/255, green: 246/255, blue: 251/255, alpha: 1)
-        window?.rootViewController = CAPBridgeViewController()
+        window?.rootViewController = OrbController()
+        if let response = connectionOptions.notificationResponse { OrbPush.shared.send("tap", response.notification) }
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

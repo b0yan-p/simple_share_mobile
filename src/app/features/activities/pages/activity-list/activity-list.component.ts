@@ -1,7 +1,9 @@
+import { PushService } from 'src/app/core/services/push.service';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
+  IonIcon,
   IonContent,
   IonHeader,
   IonInfiniteScroll,
@@ -14,6 +16,8 @@ import {
   ViewWillEnter,
 } from '@ionic/angular/standalone';
 import { Observable } from 'rxjs';
+import { addIcons } from 'ionicons';
+import { chevronForwardOutline } from 'ionicons/icons';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
 import { ListItemComponent } from 'src/app/shared/components/list-item/list-item.component';
@@ -28,6 +32,7 @@ import { ActivityService } from '../../services/activity.service';
   templateUrl: './activity-list.component.html',
   styleUrls: ['./activity-list.component.scss'],
   imports: [
+    IonIcon,
     OrbLoaderComponent,
     IonList,
     IonTitle,
@@ -46,9 +51,14 @@ import { ActivityService } from '../../services/activity.service';
   ],
 })
 export class ActivityListComponent implements ViewWillEnter {
+  readonly push = inject(PushService);
   service = inject(ActivityService);
   protected readonly network = inject(NetworkService);
   private router = inject(Router);
+
+  constructor() {
+    addIcons({ chevronForwardOutline });
+  }
 
   /**
    * Ionic keeps this tab page alive, so the constructor does not run again on re-entry.

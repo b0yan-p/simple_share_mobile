@@ -8,6 +8,16 @@
   <ion-refresher slot="fixed" [appRefresh]="onRefresh">
     <ion-refresher-content />
   </ion-refresher>
+  @if (push.banner()) {
+    <button type="button" class="push-card" (click)="push.action()">
+      <ion-icon class="push-card__icon" name="notifications-outline" aria-hidden="true" />
+      <span class="push-card__copy">
+        <strong>Notifications are off</strong>
+        <span>Get updates about expenses and payments.</span>
+      </span>
+      <ion-icon class="push-card__chevron" name="chevron-forward-outline" aria-hidden="true" />
+    </button>
+  }
 
   @if (!network.isOnline()) {
     <app-offline-empty-state />

@@ -34,6 +34,24 @@
     <section class="settings-section" aria-labelledby="settings-profile">
       <h2 class="card-title font-14" id="settings-profile">Profile</h2>
       <ion-list class="settings-list">
+        @if (push.supported) {
+          <ion-item [button]="true" [detail]="false" lines="inset" (click)="push.action()">
+            <ion-icon
+              slot="start"
+              class="row-icon"
+              name="notifications-outline"
+              aria-hidden="true"
+            />
+            <span class="row-label">Push notifications</span>
+            <span class="push-status">{{ push.state() || 'Checking...' }}</span>
+            <ion-icon
+              slot="end"
+              class="row-arrow"
+              name="chevron-forward-outline"
+              aria-hidden="true"
+            />
+          </ion-item>
+        }
         <ion-item
           [button]="true"
           [detail]="false"

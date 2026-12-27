@@ -1,3 +1,4 @@
+import { PushService } from 'src/app/core/services/push.service';
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -8,6 +9,7 @@ import {
   IonRefresherContent,
   IonTitle,
   IonToolbar,
+  ViewDidEnter,
   ViewWillEnter,
 } from '@ionic/angular/standalone';
 import { Observable } from 'rxjs';
@@ -35,7 +37,13 @@ import { RefreshDirective } from 'src/app/shared/directives/refresher.directive'
     RefreshDirective,
   ],
 })
-export class HomeComponent implements OnInit, ViewWillEnter {
+export class HomeComponent implements OnInit, ViewWillEnter, ViewDidEnter {
+  private readonly push = inject(PushService);
+
+  ionViewDidEnter(): void {
+    this.push.homeEntered();
+  }
+
   private tokenStorage = inject(TokenStorageService);
   private groupFacade = inject(GroupFacade);
   private router = inject(Router);
