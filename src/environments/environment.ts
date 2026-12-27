@@ -4,10 +4,10 @@
 
 export const environment = {
   production: false,
-  appVersion: '1.0.0',
+  appVersion: '1.1.0',
 
-  // baseAPIUrl: 'http://localhost:5169/api',
-  baseAPIUrl: 'https://0lwxdf12-5169.eun1.devtunnels.ms/api',
+  baseAPIUrl: 'http://localhost:5169/api',
+  // baseAPIUrl: 'https://0lwxdf12-5169.eun1.devtunnels.ms/api',
   // clientUrl: 'http://localhost:4200',
 
   // baseAPIUrl: 'https://api.shareorb.app/api',

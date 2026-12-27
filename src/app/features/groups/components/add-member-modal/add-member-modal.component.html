@@ -156,23 +156,6 @@
           </div>
         </div>
       }
-
-      <div class="form-actions">
-        <ion-button
-          expand="block"
-          color="primary"
-          class="confirm-btn"
-          [disabled]="totalSelected() === 0 || submitting()"
-          (click)="submit()"
-        >
-          @if (submitting()) {
-            <ion-spinner name="crescent" slot="start" />
-            Adding...
-          } @else {
-            Add {{ totalSelected() }} {{ totalSelected() === 1 ? 'person' : 'people' }}
-          }
-        </ion-button>
-      </div>
     } @else {
       <app-invite-view
         [groupId]="groupId"
@@ -182,3 +165,22 @@
     }
   </div>
 </ion-content>
+
+@if (view() === 'people') {
+  <ion-footer class="ion-no-border form-actions">
+    <ion-button
+      expand="block"
+      color="primary"
+      class="confirm-btn"
+      [disabled]="totalSelected() === 0 || submitting()"
+      (click)="submit()"
+    >
+      @if (submitting()) {
+        <ion-spinner name="crescent" slot="start" />
+        Adding...
+      } @else {
+        Add {{ totalSelected() }} {{ totalSelected() === 1 ? 'person' : 'people' }}
+      }
+    </ion-button>
+  </ion-footer>
+}

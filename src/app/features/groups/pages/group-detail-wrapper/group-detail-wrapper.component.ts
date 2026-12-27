@@ -29,6 +29,7 @@ import {
   IonSegmentButton,
   IonTitle,
   IonToolbar,
+  GestureController,
   ModalController,
   NavController,
   ViewWillEnter,
@@ -57,6 +58,7 @@ import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loa
 import { RefreshDirective } from 'src/app/shared/directives/refresher.directive';
 import { runAndSettle } from 'src/app/shared/utils/settle.helper';
 import { AddMemberModalComponent } from '../../components/add-member-modal/add-member-modal.component';
+import { disableAddMemberSheetDrag } from '../../components/add-member-modal/add-member-sheet-gesture';
 import { GroupBalanceComponent } from '../../components/group-balance/group-balance.component';
 import { GroupMembersModalComponent } from '../../components/group-members-modal/group-members-modal.component';
 import { GroupOverviewHeaderComponent } from '../../components/group-overview-header/group-overview-header.component';
@@ -112,6 +114,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
   private expenseFacade = inject(ExpenseFacade);
   private balanceFacade = inject(GroupBalanceFacade);
   private modalController = inject(ModalController);
+  private gestureController = inject(GestureController);
   readonly store = inject(GroupDetailStore);
   protected networkService = inject(NetworkService);
   protected readonly failedCoverUrl = signal('');
@@ -387,9 +390,12 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
       },
       breakpoints: [0, 0.85],
       initialBreakpoint: 0.85,
+      expandToScroll: false,
+      handle: false,
     });
 
     await modal.present();
+    disableAddMemberSheetDrag(modal, this.gestureController);
     const { role } = await modal.onWillDismiss();
 
     if (role === 'confirm') {

@@ -12,6 +12,7 @@ import {
   IonRefresherContent,
   IonTitle,
   IonToolbar,
+  GestureController,
   ModalController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -26,6 +27,7 @@ import { GroupMember, GroupRole, isVirtualMember } from '../../models/group-memb
 import { GroupMemberFacade } from '../../services/group-member-facade.service';
 import { GroupService } from '../../services/group.service';
 import { AddMemberModalComponent } from '../add-member-modal/add-member-modal.component';
+import { disableAddMemberSheetDrag } from '../add-member-modal/add-member-sheet-gesture';
 import { MemberActionsSheetComponent } from '../member-actions-sheet/member-actions-sheet.component';
 
 @Component({
@@ -58,6 +60,7 @@ export class GroupMembersModalComponent implements OnInit {
   @Input() currentMemberId: string | null = null;
 
   private modalController = inject(ModalController);
+  private gestureController = inject(GestureController);
   private groupMemberFacade = inject(GroupMemberFacade);
   private groupService = inject(GroupService);
 
@@ -114,10 +117,17 @@ export class GroupMembersModalComponent implements OnInit {
         },
         breakpoints: [0, 0.92],
         initialBreakpoint: 0.92,
+        expandToScroll: false,
+        handle: false,
       }),
     )
       .pipe(
-        switchMap((modal) => from(modal.present()).pipe(map(() => modal))),
+        switchMap((modal) =>
+          from(modal.present()).pipe(
+            tap(() => disableAddMemberSheetDrag(modal, this.gestureController)),
+            map(() => modal),
+          ),
+        ),
         switchMap((modal) => from(modal.onWillDismiss())),
         filter(({ role }) => role === 'confirm'),
         tap(({ data }) => {

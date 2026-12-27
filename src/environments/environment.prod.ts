@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  appVersion: '1.0.0',
+  appVersion: '1.1.0',
 
   baseAPIUrl: 'https://api.shareorb.app/api',
   clientUrl: 'https://shareorb.app',
