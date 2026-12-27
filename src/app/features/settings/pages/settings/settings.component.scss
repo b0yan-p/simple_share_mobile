@@ -45,14 +45,14 @@
   min-width: 0;
   padding-inline-start: 12px;
   border-inline-start: 1px solid var(--ss-primary-border);
-  overflow-wrap: anywhere;
 }
 
 .profile-name {
   margin: 0;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .profile-details {
@@ -65,10 +65,9 @@
 
 .profile-detail {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   min-width: 0;
-  white-space: nowrap;
 
   ion-icon {
     flex: none;
@@ -76,15 +75,10 @@
     color: var(--ss-text);
   }
 
-  .detail-label {
-    flex: 0 0 6em;
-    color: var(--ss-text);
-  }
-
   .detail-value {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: var(--ss-text);
+    overflow-wrap: anywhere;
   }
 }
 

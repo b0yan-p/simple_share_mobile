@@ -7,24 +7,20 @@
 <ion-content class="settings-content">
   <main class="settings-body">
     <div class="profile-card">
-      <app-avatar [name]="fullName()" [src]="null" [size]="58" aria-hidden="true" />
+      <app-avatar [name]="profileName()" [src]="null" [size]="58" aria-hidden="true" />
       <div class="profile-copy">
-        <p class="profile-name">{{ fullName() }}</p>
+        <p class="profile-name">{{ profileName() }}</p>
         <div class="profile-details">
+          @if (showFullName()) {
+            <div class="profile-detail">
+              <ion-icon name="person-outline" aria-hidden="true" />
+              <span class="detail-value">{{ fullName() }}</span>
+            </div>
+          }
           @if (user()?.email; as email) {
             <div class="profile-detail">
               <ion-icon name="mail-outline" aria-hidden="true" />
-              <span class="detail-label"
-                >Email: <strong>{{ email }}</strong>
-              </span>
-            </div>
-          }
-          @if (user()?.displayName; as displayName) {
-            <div class="profile-detail">
-              <ion-icon name="person-outline" aria-hidden="true" />
-              <span class="detail-label">
-                Name: <strong>{{ displayName }}</strong>
-              </span>
+              <span class="detail-value">{{ email }}</span>
             </div>
           }
         </div>

@@ -88,7 +88,16 @@ export class SettingsComponent {
   private readonly network = inject(NetworkService);
 
   protected readonly fullName = computed(() =>
-    [this.user()?.firstName, this.user()?.lastName].filter(Boolean).join(' '),
+    [this.user()?.firstName?.trim(), this.user()?.lastName?.trim()].filter(Boolean).join(' '),
+  );
+  protected readonly profileName = computed(
+    () => this.user()?.displayName?.trim() || this.fullName(),
+  );
+  protected readonly showFullName = computed(
+    () =>
+      !!this.fullName() &&
+      this.fullName().replace(/\s+/g, ' ').toLocaleLowerCase() !==
+        this.profileName().replace(/\s+/g, ' ').toLocaleLowerCase(),
   );
   protected readonly deleting = signal(false);
 

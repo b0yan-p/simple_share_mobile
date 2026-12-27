@@ -49,6 +49,8 @@ ion-tab-button {
   --ripple-color: transparent;
   --color: var(--ss-text);
   --color-selected: var(--ss-primary);
+  --padding-start: 0;
+  --padding-end: 0;
   flex: 1 1 0;
   min-width: 0;
   height: 48px;
@@ -126,6 +128,7 @@ ion-tab-button {
     font-weight: 500;
     line-height: 16px;
     white-space: nowrap;
+    text-align: center;
     transition:
       opacity 280ms cubic-bezier(0.4, 0, 0.2, 1),
       transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
