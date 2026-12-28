@@ -1,14 +1,18 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, InjectionToken } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   catchError,
   concatMap,
   filter,
   defer,
+  EMPTY,
+  expand,
   from,
   map,
   merge,
   Observable,
   of,
+  reduce,
   skip,
   Subject,
   Subscription,
@@ -34,6 +38,14 @@ import { ExpenseIdbService, PendingExpense } from './expense-idb.service';
 import { ExpensePaginatorService } from './expense-paginator.service';
 import { ExpenseStore } from './expense-store';
 
+const EXPENSE_CACHE_EVENTS = new InjectionToken('Expense cache events', {
+  providedIn: 'root',
+  factory: () => ({
+    syncing: false,
+    invalidated: new Subject<{ groupId: string; source: ExpenseFacade }>(),
+  }),
+});
+
 @Injectable({
   providedIn: 'root',
 })
@@ -47,7 +59,8 @@ export class ExpenseFacade {
   private readonly idb = inject(ExpenseIdbService);
 
   private readonly database = inject(ShareOrbIdbService);
-  private syncing = false;
+  private readonly cacheEvents = inject(EXPENSE_CACHE_EVENTS);
+  private invalidatedGroupId: string | null = null;
   $loadExpenses?: Subscription;
 
   /**
@@ -57,31 +70,54 @@ export class ExpenseFacade {
    */
   private readonly expensesSettled = new Subject<void>();
 
+  constructor() {
+    this.cacheEvents.invalidated.pipe(takeUntilDestroyed()).subscribe(({ groupId, source }) => {
+      if (source !== this && this.store.key() === groupId) this.invalidatedGroupId = groupId;
+    });
+  }
+
+  refreshInvalidatedExpenses(groupId: string): void {
+    if (this.invalidatedGroupId !== groupId || !this.networkService.isOnline()) return;
+    this.loadExpenses(groupId, { force: true, skipCache: true, preservePages: true });
+  }
+
   // #region load methods
   /**
    * Loads the first page for a group, or does nothing when the store already
    * holds fresh data for it. The early return is what keeps the list intact
-   * across tab switches and detail navigation: $loadExpenses lives on this root
-   * facade rather than on the component, so leaving it subscribed leaves the
+   * across tab switches and detail navigation: $loadExpenses lives on this
+   * facade for this tab rather than on the component, so leaving it subscribed leaves the
    * pageRequest$ pipeline — and therefore the infinite scroll offset — exactly
    * where the user left it.
    */
   loadExpenses(
     groupId: string,
-    opts: { force?: boolean; skipCache?: boolean; silentError?: boolean } = {},
+    opts: {
+      force?: boolean;
+      skipCache?: boolean;
+      silentError?: boolean;
+      preservePages?: boolean;
+    } = {},
   ): void {
     if (!opts.force && this.$loadExpenses && this.store.isFreshFor(groupId)) return;
 
     this.$loadExpenses?.unsubscribe();
+    this.invalidatedGroupId = null;
+    const pageSize = this.paginator.pageSize();
+    const loadedCount =
+      opts.preservePages && this.store.key() === groupId
+        ? this.store.items().reduce((count, month) => count + month.expenses.length, 0)
+        : 0;
+    const targetCount = Math.max(pageSize, loadedCount);
     // A cache-skipping reload has nothing to repaint the list with, so it keeps
     // the current items until the fresh page lands.
-    if (opts.skipCache) this.store.reload(groupId);
+    if (opts.skipCache && this.store.key() === groupId) this.store.reload(groupId);
     else this.store.reset(groupId);
     this.store.setLoading();
     this.paginator.resetPagination();
     this.paginator.totalCount.set(0);
 
-    const firstPage = { skip: 0, take: this.paginator.pageSize() };
+    const firstPage = { skip: 0, take: pageSize };
 
     // Use of(firstPage) to trigger the initial load synchronously — avoids the
     // ReplaySubject replay race where pageRequest$ would emit the stale skip value
@@ -91,7 +127,7 @@ export class ExpenseFacade {
       of(firstPage),
       this.paginator.pageRequest$.pipe(
         skip(1),
-        filter((page) => page.skip > 0),
+        filter((page) => page.skip > Math.max(0, targetCount - pageSize)),
       ),
     ).pipe(
       switchMap((page) => {
@@ -104,6 +140,7 @@ export class ExpenseFacade {
             page,
             opts.skipCache ?? false,
             opts.silentError ?? false,
+            targetCount,
           );
         }
 
@@ -127,6 +164,7 @@ export class ExpenseFacade {
     page: { skip: number; take: number },
     skipCache = false,
     silentError = false,
+    targetCount = page.take,
   ) {
     const cached$: Observable<{ items: ExpenseListItemDetails[]; totalCount: number } | null> =
       skipCache
@@ -158,9 +196,30 @@ export class ExpenseFacade {
           return of([] as ExpenseListItem[]);
         }
 
-        return this.expenseApi.getExpenses(groupId, page).pipe(
+        const fetchPage = (skip: number) =>
+          this.expenseApi
+            .getExpenses(groupId, { ...page, skip })
+            .pipe(map((result) => ({ ...result, nextOffset: skip + result.data.length })));
+
+        return fetchPage(page.skip).pipe(
+          expand(({ data, nextOffset, totalCount }) =>
+            data.length && nextOffset < Math.min(targetCount, totalCount)
+              ? fetchPage(nextOffset)
+              : EMPTY,
+          ),
+          reduce(
+            (window, result) => {
+              window.data.push(...result.data);
+              window.totalCount = result.totalCount;
+              return window;
+            },
+            { data: [] as ExpenseListItemDetails[], totalCount: 0 },
+          ),
           switchMap((res) => {
-            const items = res?.data ?? [];
+            const items = res.data;
+            if (targetCount > page.take) {
+              this.paginator.setPagination(Math.max(0, items.length - page.take), page.take);
+            }
             this.paginator.totalCount.set(res.totalCount);
             console.log(
               `[API] group=${groupId}, items=${items.length}, totalCount=${res.totalCount}, skip=${page.skip}`,
@@ -228,37 +287,21 @@ export class ExpenseFacade {
           return of([] as ExpenseListItem[]);
         }
 
-        // Read existing cached items, append new ones, re-map the full list
-        return this.idb.getExpenses(groupId).pipe(
+        // Other tabs can write the shared cache. Append to this tab's own loaded pages.
+        const previousItems = this.store.items().flatMap((month) => month.expenses);
+        const allItems = [...previousItems, ...newItems];
+        return this.idb.saveExpenses(groupId, res.totalCount, allItems).pipe(
           catchError((err) => {
-            console.warn('Could not read cached expense page', err);
-            return of(null);
+            console.warn('Could not cache expense page', err);
+            return of(void 0);
           }),
-          switchMap((existing) => {
-            const previousItems =
-              existing?.items ??
-              this.store
-                .items()
-                .reduce<ExpenseListItemDetails[]>(
-                  (all, month) => [...all, ...month.expenses],
-                  [],
-                );
-            const allItems = [...previousItems, ...newItems];
-            return this.idb.saveExpenses(groupId, res.totalCount, allItems).pipe(
-              catchError((err) => {
-                console.warn('Could not cache expense page', err);
-                return of(void 0);
-              }),
-              tap(() => {
-                this.ui.listLoading.set(false);
-                this.paginator.pageLoading.set(false);
-                // Re-map entire list so cross-page month boundaries merge correctly
-                this.store.setItems(mapExpenses(allItems));
-                this.store.setReady();
-              }),
-              switchMap(() => of([] as ExpenseListItem[])),
-            );
+          tap(() => {
+            this.ui.listLoading.set(false);
+            this.paginator.pageLoading.set(false);
+            this.store.setItems(mapExpenses(allItems));
+            this.store.setReady();
           }),
+          switchMap(() => of([] as ExpenseListItem[])),
         );
       }),
       catchError((err) => this.handleError(err, groupId)),
@@ -373,24 +416,33 @@ export class ExpenseFacade {
    */
   refreshExpenses(groupId: string, silentError = false): Observable<void> {
     return this.invalidateExpenses(groupId).pipe(
-      switchMap(() => this.reloadExpenses(groupId, silentError)),
+      switchMap(() => this.reloadExpenses(groupId, silentError, true)),
     );
   }
 
   /**
-   * Page one straight from the API, no cache paint, completing once the list has
-   * settled. Shared by pull-to-refresh and by the post-mutation reload.
+   * Reloads from the API without painting the cache. Mutations retain the
+   * loaded page window so a return to the list keeps its scrollable content.
    */
-  reloadExpenses(groupId: string, silentError = false): Observable<void> {
+  reloadExpenses(
+    groupId: string,
+    silentError = false,
+    preservePages = false,
+  ): Observable<void> {
     return runAndSettle(this.expensesSettled, () =>
-      this.loadExpenses(groupId, { force: true, skipCache: true, silentError }),
+      this.loadExpenses(groupId, {
+        force: true,
+        skipCache: true,
+        silentError,
+        preservePages,
+      }),
     );
   }
 
   syncPendingExpenses(creatingId?: string): Observable<void> {
     return defer(() => {
-      if (this.syncing || this.database.blocked) return of(void 0);
-      this.syncing = true;
+      if (this.cacheEvents.syncing || this.database.blocked) return of(void 0);
+      this.cacheEvents.syncing = true;
       return this.idb.getPendingExpenses().pipe(
         catchError((error) => {
           console.error('[SYNC] Could not read pending expenses', error);
@@ -465,7 +517,7 @@ export class ExpenseFacade {
         }),
         takeUntil(this.database.ended),
         finalize(() => {
-          this.syncing = false;
+          this.cacheEvents.syncing = false;
         }),
       );
     });
@@ -479,8 +531,13 @@ export class ExpenseFacade {
    * next visit to the list refetches instead of serving what it already holds.
    */
   invalidateExpenses(groupId: string): Observable<void> {
-    this.store.invalidate();
-    return this.idb.deleteExpenses(groupId);
+    if (this.store.key() === groupId) {
+      this.store.invalidate();
+      this.invalidatedGroupId = groupId;
+    }
+    return this.idb
+      .deleteExpenses(groupId)
+      .pipe(finalize(() => this.cacheEvents.invalidated.next({ groupId, source: this })));
   }
 
   private afterAcceptance(operation: () => Observable<void>): Observable<void> {

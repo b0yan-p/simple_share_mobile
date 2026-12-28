@@ -1,3 +1,4 @@
+import { groupPath } from 'src/app/features/groups/models/group-route';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
@@ -168,17 +169,17 @@ export class ExpenseListComponent implements OnInit {
 
   navigateToDetail(expenseId: string): void {
     const groupId = this.route.snapshot.params['id'];
-    this.router.navigate(['groups', groupId, 'expenses', expenseId, 'details']);
+    this.router.navigate(groupPath('groups', groupId, 'expenses', expenseId, 'details'));
   }
 
   navigateToEdit(expenseId: string): void {
     const groupId = this.route.snapshot.params['id'];
-    this.router.navigate(['groups', groupId, 'expenses', expenseId]);
+    this.router.navigate(groupPath('groups', groupId, 'expenses', expenseId));
   }
 
   navigateToNew(): void {
     const groupId = this.route.snapshot.params['id'];
-    this.router.navigate(['groups', groupId, 'expenses', 'new']);
+    this.router.navigate(groupPath('groups', groupId, 'expenses', 'new'));
   }
 
   openDeleteAlert(expenseId: string): void {

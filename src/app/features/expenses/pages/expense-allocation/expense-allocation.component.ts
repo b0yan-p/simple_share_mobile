@@ -1,3 +1,4 @@
+import { groupTab } from 'src/app/features/groups/models/group-route';
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -27,6 +28,7 @@ import {
   AllocationEntry,
   AllocationKind,
   AllocationMode,
+  draftKey,
   expensePath,
 } from '../../models/expense-draft.model';
 import {
@@ -119,14 +121,13 @@ export class ExpenseAllocationComponent implements ViewWillEnter {
     const params = this.route.snapshot.params;
     const groupId = params['id'];
     this.kind.set(this.route.snapshot.data['kind'] as AllocationKind);
-    this.expenseUrl = expensePath(groupId, {
-      expenseId: params['expenseId'],
-      pendingId: params['pendingId'],
-    });
+    const identity = { expenseId: params['expenseId'], pendingId: params['pendingId'] };
+    const tab = groupTab(this.route);
+    this.expenseUrl = expensePath(tab, groupId, identity);
 
     // No draft means the page was opened directly (deep link or reload) and the
     // total we would edit against is gone — send the user back to compose it.
-    if (!this.store.draft()) {
+    if (!this.store.isFor(draftKey(tab, groupId, identity))) {
       this.navController.navigateBack(this.expenseUrl);
       return;
     }

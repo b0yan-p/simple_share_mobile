@@ -1,4 +1,7 @@
-<ion-tabs #tabs [class.floating-tabs-visible]="uiService.tabBarVisible()">
+<ion-tabs
+  [class.floating-tabs-visible]="uiService.tabBarVisible()"
+  (ionTabsDidChange)="onTabChanged($event.tab)"
+>
   <ion-tab-bar slot="bottom" [class.tab-bar--hidden]="!uiService.tabBarVisible()">
     @for (item of tabItems; track item.name) {
       <ion-tab-button

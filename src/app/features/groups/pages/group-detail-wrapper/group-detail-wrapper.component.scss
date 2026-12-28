@@ -78,6 +78,7 @@
     --header-action-color: white;
 
     ion-back-button,
+    #group-home-back,
     #group-menu-trigger {
       --background: rgba(28, 21, 50, 0.625);
       --border-radius: 50%;
@@ -90,12 +91,14 @@
     }
 
     ion-back-button::part(native),
+    #group-home-back::part(native),
     #group-menu-trigger::part(native) {
       opacity: 1 !important;
       overflow: hidden;
     }
 
     ion-back-button::part(native)::after,
+    #group-home-back::part(native)::after,
     #group-menu-trigger::part(native)::after {
       background: rgb(255 255 255 / 28%);
       border-radius: 50%;
@@ -107,6 +110,7 @@
     }
 
     ion-back-button.ion-activated::part(native)::after,
+    #group-home-back.ion-activated::part(native)::after,
     #group-menu-trigger.ion-activated::part(native)::after {
       opacity: 1 !important;
       transform: scale(1.15);
@@ -170,4 +174,8 @@
   display: flow-root;
   padding-block: 8px 16px;
   background: var(--ion-background-color, var(--ss-surface));
+}
+
+ion-header.md:has(#group-home-back) ion-title {
+  padding-left: 0;
 }

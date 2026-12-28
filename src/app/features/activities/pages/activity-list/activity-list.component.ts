@@ -62,11 +62,11 @@ export class ActivityListComponent implements ViewWillEnter {
 
   /**
    * Ionic keeps this tab page alive, so the constructor does not run again on re-entry.
-   * The list has no freshness state, so every entry reloads from here.
+   * Keep loaded pages when Ionic restores this view. Pull to refresh reloads page one.
    * Offline we skip the request entirely — the template shows the offline state.
    */
   ionViewWillEnter(): void {
-    if (!this.network.isOnline()) return;
+    if (!this.network.isOnline() || this.service.items().length) return;
 
     this.service.getAll();
   }
@@ -75,6 +75,7 @@ export class ActivityListComponent implements ViewWillEnter {
   readonly onRefresh = (): Observable<void> => this.service.refreshList();
 
   openDetails(item: ActivityListItem) {
-    this.router.navigate(this.service.resolveNavigation(item.details));
+    const path = this.service.resolveNavigation(item.details);
+    this.router.navigate(path, path[0] === '/groups' ? { queryParams: { fromHome: '0' } } : {});
   }
 }

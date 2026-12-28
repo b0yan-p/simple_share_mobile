@@ -1,8 +1,9 @@
+import { groupPath } from '../../models/group-route';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { CreateFirstGroupCardComponent } from '../create-first-group-card/create-first-group-card.component';
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonButton, IonList } from '@ionic/angular/standalone';
+import { IonButton, IonList, NavController } from '@ionic/angular/standalone';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { ToastService } from 'src/app/core/services/toast.service';
@@ -26,6 +27,7 @@ import { GroupFacade } from '../../services/group-facade.service';
 })
 export class RecentGroupsComponent {
   router = inject(Router);
+  private readonly navController = inject(NavController);
   facade = inject(GroupFacade);
   network = inject(NetworkService);
   toastService = inject(ToastService);
@@ -37,11 +39,13 @@ export class RecentGroupsComponent {
   }
 
   navigateToGroupDetails(groupId: string) {
-    this.router.navigate(['groups', groupId, 'details']);
+    void this.navController.navigateRoot(groupPath('groups', groupId, 'details'), {
+      queryParams: { fromHome: '1' },
+    });
   }
 
   navigateToEditGroup(groupId: string) {
-    this.router.navigate(['groups', groupId]);
+    this.router.navigate(groupPath('groups', groupId));
   }
 
   onDelete(groupId: string) {

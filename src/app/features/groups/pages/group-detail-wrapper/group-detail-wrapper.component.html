@@ -11,7 +11,19 @@
 <ion-header #toolbar class="ion-no-border" [class.cover-toolbar]="!shell || group">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="groups" size="small" text="" aria-label="Back" />
+      @if (originBackTarget) {
+        <ion-button
+          id="group-home-back"
+          fill="clear"
+          size="small"
+          aria-label="Back"
+          (click)="backToOrigin()"
+        >
+          <ion-icon slot="icon-only" [icon]="homeBackIcon" />
+        </ion-button>
+      } @else {
+        <ion-back-button defaultHref="/groups" size="small" text="" aria-label="Back" />
+      }
     </ion-buttons>
     <ion-title>
       @if (group) {
@@ -151,7 +163,7 @@
       store.activeTab() === 'expenses')
   ) {
     <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="add-expense-fab">
-      <ion-button color="primary" class="add-expense" [routerLink]="['..', 'expenses', 'new']">
+      <ion-button color="primary" class="add-expense" [routerLink]="newExpensePath">
         <span>Add expense</span>
       </ion-button>
     </ion-fab>

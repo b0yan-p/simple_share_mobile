@@ -9,9 +9,11 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { catchError, combineLatest, filter, forkJoin, of, switchMap, takeUntil } from 'rxjs';
 import { DeletedAccountCleanup } from './auth/services/deleted-account-cleanup.service';
+import { invitationReturnUrl } from './auth/services/invitation-navigation';
 import { PendingInvitationService } from './auth/services/pending-invitation.service';
 import { TokenStorageService } from './auth/services/token-storage.service';
 import { AppUpdateComponent } from './core/components/app-update/app-update.component';
+import { AndroidBackService } from './core/services/android-back.service';
 import { NetworkService } from './core/services/network.service';
 import { ShareOrbIdbService } from './core/services/shareorb-idb.service';
 import { ExpenseFacade } from './features/expenses/services/expense-facade.service';
@@ -23,6 +25,7 @@ import { ExpenseFacade } from './features/expenses/services/expense-facade.servi
 })
 export class AppComponent implements OnInit {
   readonly push = inject(PushService);
+  private readonly androidBack = inject(AndroidBackService);
   private readonly networkService = inject(NetworkService);
   private readonly cleanup = inject(DeletedAccountCleanup);
   private readonly idb = inject(ShareOrbIdbService);
@@ -38,6 +41,7 @@ export class AppComponent implements OnInit {
   private splashDismissed = false;
 
   ngOnInit(): void {
+    this.androidBack.start();
     void this.initStatusBar();
     void this.initDeepLinks();
 
@@ -106,7 +110,7 @@ export class AppComponent implements OnInit {
       }
 
       const launch = await App.getLaunchUrl();
-      if (launch?.url) await this.followDeepLink(launch.url);
+      if (launch?.url) await this.followDeepLink(launch.url, true);
     } catch (error) {
       console.error('Could not initialize deep links', error);
     } finally {
@@ -118,7 +122,7 @@ export class AppComponent implements OnInit {
   /**
    * Reset links carry credentials in the fragment and open without updating browser history.
    */
-  private async followDeepLink(url: string): Promise<void> {
+  private async followDeepLink(url: string, cold = false): Promise<void> {
     try {
       const { origin, pathname, search, hash } = new URL(url);
       if (origin !== 'https://shareorb.app') {
@@ -133,7 +137,33 @@ export class AppComponent implements OnInit {
         return;
       }
 
-      this.invitations.remember(pathname);
+      if (pathname.startsWith('/join/')) {
+        const current = this.router.parseUrl(this.router.url);
+        if (
+          this.router.url.split(/[?#]/, 1)[0] === pathname ||
+          (this.router.url.startsWith('/welcome?') &&
+            current.queryParams['returnUrl'] === pathname)
+        ) {
+          return;
+        }
+        const openingInvite = this.router.currentNavigation()?.initialUrl.toString();
+        if (openingInvite?.split(/[?#]/, 1)[0] === pathname) return;
+        const invitationReturnTo =
+          !cold &&
+          this.launchLinkSettled &&
+          this.routeActivated &&
+          this.session.isAuthenticated()
+            ? invitationReturnUrl(this.router.url)
+            : undefined;
+        this.invitations.remember(pathname);
+        await this.router.navigateByUrl(pathname + search, {
+          info: { invitationReturnTo },
+          // The warm invitation is transient. Keep the existing browser entry.
+          skipLocationChange: !!invitationReturnTo || this.router.url.startsWith('/join/'),
+          replaceUrl: cold,
+        });
+        return;
+      }
       if (pathname === '/reset-password') {
         await this.router.navigateByUrl(`${pathname}${hash}`, { skipLocationChange: true });
         return;

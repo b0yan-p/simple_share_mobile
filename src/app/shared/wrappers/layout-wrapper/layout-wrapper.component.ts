@@ -39,34 +39,55 @@ export class LayoutWrapperComponent {
   tabItems: TabItem[] = TabItems;
 
   onTabButtonClick(event: CustomEvent, tab: string): void {
+    const tabs = this.tabs;
+    if (!tabs) return;
+    if (this.switchingTab) {
+      event.stopPropagation();
+      return;
+    }
+
+    const activeTab = tabs.getSelected();
+    const [pathname] = this.router.url.split(/[?#]/, 1);
+    if (tab === 'home' || tab === 'activities') {
+      event.stopPropagation();
+      if (pathname !== '/' + tab) {
+        void this.withTabFade(tabs, () =>
+          this.navController.navigateRoot('/' + tab, { animated: false }),
+        );
+      }
+      return;
+    }
+
+    if (activeTab !== tab) {
+      event.stopPropagation();
+      void this.withTabFade(tabs, () => tabs.select(event));
+      return;
+    }
+
+    if (tab !== 'groups') return;
+    const expenseDetail = /^\/groups\/([^/]+)\/expenses\/[^/]+\/details$/.exec(pathname);
+    if (!expenseDetail) return;
+
+    // Ionic handles other reselections by returning to the tab root.
     event.stopPropagation();
-    if (this.switchingTab) return;
-
-    const path = this.router.url.split(/[?#]/, 1)[0].split('/');
-    const activeTab = this.tabs?.outlet.getActiveStackId();
-    const url =
-      tab === 'groups' && path[1] === 'groups' && path[2] && path[3] === 'expenses'
-        ? `/groups/${path[2]}/details`
-        : activeTab === tab
-          ? `/${tab}`
-          : (this.tabs?.outlet.getLastUrl(tab) ?? `/${tab}`);
-
-    if (this.router.url === url) return;
-    const previousTab = this.tabs?.tabBar?.selectedTab;
-    if (previousTab && previousTab !== tab) this.poppingTab.set(tab);
-    if (this.tabs?.tabBar) this.tabs.tabBar.selectedTab = tab;
-    void this.switchTab(url, previousTab);
+    void this.withTabFade(tabs, () =>
+      this.navController.navigateBack(['/groups', expenseDetail[1], 'details'], {
+        animated: false,
+      }),
+    );
   }
 
-  onTabPopEnd(tab: string): void {
-    if (this.poppingTab() === tab) this.poppingTab.set(null);
+  onTabChanged(tab: string): void {
+    this.poppingTab.set(tab);
   }
 
-  private async switchTab(url: string, previousTab?: string): Promise<void> {
+  private async withTabFade(
+    tabs: IonTabs,
+    navigate: () => Promise<boolean> | undefined,
+  ): Promise<void> {
     this.switchingTab = true;
-    let navigated = false;
-    const content = this.tabs?.tabsInner.nativeElement;
-    const fadeOut = content?.animate([{ opacity: 1 }, { opacity: 0 }], {
+    const content = tabs.tabsInner.nativeElement;
+    const fadeOut = content.animate?.([{ opacity: 1 }, { opacity: 0 }], {
       duration: 60,
       easing: 'ease-in',
       fill: 'forwards',
@@ -74,9 +95,8 @@ export class LayoutWrapperComponent {
 
     try {
       await fadeOut?.finished;
-      navigated = await this.navController.navigateRoot(url, { animated: false });
-
-      const fadeIn = content?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      await navigate();
+      const fadeIn = content.animate?.([{ opacity: 0 }, { opacity: 1 }], {
         duration: 80,
         easing: 'ease-out',
         fill: 'both',
@@ -88,12 +108,12 @@ export class LayoutWrapperComponent {
       console.error('Could not switch tab', error);
     } finally {
       fadeOut?.cancel();
-      if (!navigated && previousTab && this.tabs?.tabBar) {
-        this.poppingTab.set(null);
-        this.tabs.tabBar.selectedTab = previousTab;
-      }
       this.switchingTab = false;
     }
+  }
+
+  onTabPopEnd(tab: string): void {
+    if (this.poppingTab() === tab) this.poppingTab.set(null);
   }
 
   constructor() {

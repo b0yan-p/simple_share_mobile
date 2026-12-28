@@ -5,16 +5,26 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonButton,
+  IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
   IonSpinner,
   IonTitle,
   IonToolbar,
+  NavController,
+  Platform,
+  ViewWillEnter,
+  ViewWillLeave,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { alertCircleOutline, checkmarkCircle, chevronBackOutline } from 'ionicons/icons';
 import { distinctUntilChanged, map, Subscription } from 'rxjs';
+import {
+  InvitationNavigationInfo,
+  invitationReturnUrl,
+} from 'src/app/auth/services/invitation-navigation';
+import { TokenStorageService } from 'src/app/auth/services/token-storage.service';
 import { PendingInvitationService } from 'src/app/auth/services/pending-invitation.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { ToastService } from 'src/app/core/services/toast.service';
@@ -26,7 +36,7 @@ import { GroupService } from '../../services/group.service';
 
 /**
  * Entry point for an invite link or QR scan. Lives outside the tab shell: the
- * user arrives here from outside the app, with nowhere to navigate back to.
+ * route preserves the existing shell when opened from a running session.
  */
 @Component({
   selector: 'app-join-group',
@@ -42,13 +52,20 @@ import { GroupService } from '../../services/group.service';
     IonTitle,
     IonContent,
     IonButton,
+    IonButtons,
     IonIcon,
     IonSpinner,
   ],
 })
-export class JoinGroupComponent implements OnInit {
+export class JoinGroupComponent implements OnInit, ViewWillEnter, ViewWillLeave {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private readonly nav = inject(NavController);
+  private readonly platform = inject(Platform);
+  private readonly session = inject(TokenStorageService);
+  private backSubscription?: Subscription;
+  private leaving = false;
+  private returnTo = this.currentInvitationReturn();
   private groupService = inject(GroupService);
   private groupFacade = inject(GroupFacade);
   private toastService = inject(ToastService);
@@ -75,6 +92,7 @@ export class JoinGroupComponent implements OnInit {
   alreadyMember = signal(false);
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.backSubscription?.unsubscribe());
     addIcons({ alertCircleOutline, checkmarkCircle, chevronBackOutline });
   }
 
@@ -86,6 +104,7 @@ export class JoinGroupComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((token) => {
+        this.returnTo = this.currentInvitationReturn() ?? this.returnTo;
         this.joinRequest?.unsubscribe();
         this.token = token;
         this.groupId = null;
@@ -156,14 +175,75 @@ export class JoinGroupComponent implements OnInit {
       });
   }
 
-  openGroup(): void {
-    if (this.groupId) {
-      this.router.navigate(['groups', this.groupId, 'details'], { replaceUrl: true });
+  ionViewWillEnter(): void {
+    this.backSubscription?.unsubscribe();
+    // Warm invitations have a native outlet predecessor. Only cold entry
+    // needs a page-scoped fallback.
+    if (!this.returnTo) {
+      this.backSubscription = this.platform.backButton.subscribeWithPriority(1, () => {
+        void this.cancel();
+      });
     }
   }
 
-  goHome(): void {
+  ionViewWillLeave(): void {
+    this.backSubscription?.unsubscribe();
+  }
+
+  canLeave(): boolean {
+    if (!this.session.isAuthenticated()) return true;
+    if (this.joining()) return false;
     this.invitations.clear(this.token);
-    this.router.navigate(['home']);
+    return true;
+  }
+
+  async openGroup(): Promise<void> {
+    if (!this.groupId || this.leaving) return;
+    this.leaving = true;
+    const groupPath = ['/groups', this.groupId, 'details'];
+    const invitationReturnTo = this.returnTo ?? '/home';
+    try {
+      if (this.returnTo) {
+        // Restore the shell before opening its child route, so replacing the
+        // invitation never removes a view from the nested tab outlet.
+        if (!(await this.nav.navigateBack(this.returnTo, { animated: false }))) return;
+        if (
+          this.router.url.split(/[?#]/, 1)[0] ===
+          this.router.serializeUrl(this.router.createUrlTree(groupPath))
+        )
+          return;
+        await this.nav.navigateForward(groupPath, { info: { invitationReturnTo } });
+      } else {
+        await this.nav.navigateRoot(groupPath, {
+          replaceUrl: true,
+          info: { invitationReturnTo },
+        });
+      }
+    } finally {
+      this.leaving = false;
+    }
+  }
+
+  async cancel(): Promise<void> {
+    if (this.joining() || this.leaving) return;
+    this.leaving = true;
+    try {
+      if (this.returnTo && this.session.isAuthenticated()) {
+        await this.nav.navigateBack(this.returnTo);
+      } else {
+        this.invitations.clear(this.token);
+        await this.nav.navigateRoot(this.session.isAuthenticated() ? '/home' : '/welcome', {
+          replaceUrl: true,
+        });
+      }
+    } finally {
+      this.leaving = false;
+    }
+  }
+
+  private currentInvitationReturn(): string | undefined {
+    const info = this.router.currentNavigation()?.extras.info as
+      InvitationNavigationInfo | undefined;
+    return invitationReturnUrl(info?.invitationReturnTo);
   }
 }

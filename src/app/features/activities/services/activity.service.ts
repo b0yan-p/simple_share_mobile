@@ -1,3 +1,4 @@
+import { groupPath } from '../../groups/models/group-route';
 import { inject, Injectable } from '@angular/core';
 import { TokenStorageService } from 'src/app/auth/services/token-storage.service';
 import { BaseService } from 'src/app/core/services/base.service';
@@ -43,18 +44,18 @@ export class ActivityService extends BaseService<ActivityListItem> {
 
   /** Resolves the in-app route to open when an activity row is tapped. */
   public resolveNavigation(item: Activity): string[] {
-    const groupDetailsPath = ['groups', item.groupId, 'details'];
+    const groupDetailsPath = groupPath('groups', item.groupId, 'details');
 
     switch (item.entityType) {
       case ActivityEntityType.Expense:
         // A deleted expense is filtered out by the backend, so its detail page would 404.
         return item.type === ActivityType.ExpenseDeleted
           ? groupDetailsPath
-          : ['groups', item.groupId, 'expenses', item.entityId, 'details'];
+          : groupPath('activities', item.groupId, 'expenses', item.entityId, 'details');
 
       case ActivityEntityType.SettleUp:
         // A settle up is stored as an expense row, so it shares the expense detail route.
-        return ['groups', item.groupId, 'expenses', item.entityId, 'details'];
+        return groupPath('activities', item.groupId, 'expenses', item.entityId, 'details');
 
       case ActivityEntityType.Member:
         return groupDetailsPath;

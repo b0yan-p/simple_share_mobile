@@ -81,7 +81,7 @@ export class GroupListComponent implements ViewWillEnter {
    * The list has no freshness state, so every entry reloads from here.
    */
   ionViewWillEnter(): void {
-    this.facade.loadGroups();
+    if (!this.facade.store.items().length) this.facade.loadGroups();
   }
 
   /**

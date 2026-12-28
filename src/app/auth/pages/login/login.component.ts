@@ -95,8 +95,9 @@ export class LoginComponent {
     return null;
   }
 
-  goBack() {
-    void this.navController.navigateBack('/welcome', {
+  async goBack(): Promise<void> {
+    if (await this.navController.pop()) return;
+    await this.navController.navigateBack('/welcome', {
       queryParams: { returnUrl: this.returnUrl },
     });
   }

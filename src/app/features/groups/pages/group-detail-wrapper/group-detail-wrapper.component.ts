@@ -1,7 +1,14 @@
+import { arrowBack, chevronBack } from 'ionicons/icons';
+import {
+  InvitationNavigationInfo,
+  invitationReturnUrl,
+} from 'src/app/auth/services/invitation-navigation';
+import { groupPath } from 'src/app/features/groups/models/group-route';
 import { changes } from 'src/app/core/services/push.service';
 import { AsyncPipe } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -10,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
@@ -32,6 +39,7 @@ import {
   GestureController,
   ModalController,
   NavController,
+  Platform,
   ViewWillEnter,
   ViewWillLeave,
 } from '@ionic/angular/standalone';
@@ -45,6 +53,7 @@ import {
   of,
   shareReplay,
   Subject,
+  Subscription,
   switchMap,
   tap,
 } from 'rxjs';
@@ -76,6 +85,7 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
   templateUrl: './group-detail-wrapper.component.html',
   styleUrls: ['./group-detail-wrapper.component.scss'],
   standalone: true,
+  providers: [GroupDetailStore],
   imports: [
     OrbLoaderComponent,
     AsyncPipe,
@@ -108,6 +118,27 @@ import { GroupDetailsComponent } from '../group-details/group-details.component'
 })
 export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewWillLeave {
   private route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly invitationReturnTo = signal<string | undefined>(undefined);
+  private readonly platform = inject(Platform);
+  private homeBackSubscription?: Subscription;
+  protected readonly openedFromHome = signal(false);
+  protected readonly homeBackIcon = this.platform.is('ios') ? chevronBack : arrowBack;
+
+  protected get newExpensePath(): string[] {
+    return groupPath('groups', this.route.snapshot.params['id'], 'expenses', 'new');
+  }
+
+  protected get originBackTarget(): string | undefined {
+    return this.invitationReturnTo() ?? (this.openedFromHome() ? '/home' : undefined);
+  }
+
+  protected async backToOrigin(): Promise<void> {
+    const target = this.originBackTarget;
+    if (target && (await this.navController.navigateBack(target))) {
+      this.invitationReturnTo.set(undefined);
+    }
+  }
   private navController = inject(NavController);
   private groupFacade = inject(GroupFacade);
   private groupMemberFacade = inject(GroupMemberFacade);
@@ -202,6 +233,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   readonly pushRevoked = signal(false);
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.homeBackSubscription?.unsubscribe());
     changes.pipe(takeUntilDestroyed()).subscribe((n) => {
       if (n.groupId === this.route.snapshot.params['id'] && n.destination === 'groups')
         this.pushRevoked.set(true);
@@ -213,7 +245,25 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
       )
         this.onRefresh().subscribe({ error: () => undefined });
     });
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (!(event instanceof NavigationEnd)) return;
+      const currentPath = event.urlAfterRedirects.split(/[?#]/, 1)[0];
+      if (
+        currentPath !==
+        groupPath('groups', this.route.snapshot.params['id'], 'details').join('/')
+      )
+        return;
+
+      const info = this.router.currentNavigation()?.extras.info as
+        InvitationNavigationInfo | undefined;
+      const returnTo = invitationReturnUrl(info?.invitationReturnTo);
+      if (returnTo) this.invitationReturnTo.set(returnTo);
+    });
     this.route.queryParams.pipe(takeUntilDestroyed()).subscribe((q) => {
+      if (q['fromHome'] !== undefined || q['push']) {
+        this.openedFromHome.set(q['fromHome'] === '1');
+        this.invitationReturnTo.set(undefined);
+      }
       if (!q['push']) return;
       const id = this.route.snapshot.params['id'];
       this.store.enter(id);
@@ -260,8 +310,7 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   /**
    * One gesture, the whole screen: the header, the member list and all three
-   * tabs — including the two that @switch has not rendered, which is why the
-   * expenses and balances stores are root-provided.
+   * sections, including the two that @switch has not rendered.
    */
   readonly onRefresh = (): Observable<void> => {
     const groupId = this.route.snapshot.params['id'];
@@ -275,11 +324,19 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   /** Re-entering from a pushed page (expense detail) — go back to where we were. */
   ionViewWillEnter(): void {
+    this.homeBackSubscription?.unsubscribe();
+    // Overlays and protected flows keep their higher priorities.
+    this.homeBackSubscription = this.platform.backButton.subscribeWithPriority(1, (next) => {
+      if (this.originBackTarget) void this.backToOrigin();
+      else next();
+    });
     this.coverActive.set(true);
     this.restoreScroll(this.store.scrollTop());
+    this.expenseFacade.refreshInvalidatedExpenses(this.route.snapshot.params['id']);
   }
 
   ionViewWillLeave(): void {
+    this.homeBackSubscription?.unsubscribe();
     this.coverActive.set(false);
     if (this.scrollEl) this.store.scrollTop.set(this.scrollEl.scrollTop);
   }
@@ -354,7 +411,9 @@ export class GroupDetailWrapperComponent implements OnInit, ViewWillEnter, ViewW
 
   /** The group form doubles as the edit screen — same route the list uses. */
   navigateToEdit(): void {
-    void this.navController.navigateForward(['groups', this.route.snapshot.params['id']]);
+    void this.navController.navigateForward(
+      groupPath('groups', this.route.snapshot.params['id']),
+    );
   }
 
   /**

@@ -1,5 +1,10 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" aria-label="Back" [disabled]="joining()" (click)="cancel()">
+        <ion-icon slot="icon-only" name="chevron-back-outline" />
+      </ion-button>
+    </ion-buttons>
     <ion-title>Join group</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -67,7 +72,7 @@
             }
           </ion-button>
 
-          <ion-button expand="block" fill="clear" [disabled]="joining()" (click)="goHome()">
+          <ion-button expand="block" fill="clear" [disabled]="joining()" (click)="cancel()">
             Not now
           </ion-button>
         </div>

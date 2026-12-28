@@ -1,3 +1,5 @@
+import { GroupTab, groupPath } from '../../groups/models/group-route';
+
 /**
  * The Add Expense page owns one of these; the payer and split screens are only
  * editors of it. Every amount is held in integer minor units so no rounding can
@@ -51,22 +53,24 @@ export interface ExpenseDraft {
  * expense (or a second new one) always starts clean.
  */
 export function draftKey(
+  tab: GroupTab,
   groupId: string,
   params: { expenseId?: string; pendingId?: string },
 ): string {
-  if (params.expenseId) return `${groupId}:expense:${params.expenseId}`;
-  if (params.pendingId) return `${groupId}:pending:${params.pendingId}`;
+  if (params.expenseId) return `${tab}:${groupId}:expense:${params.expenseId}`;
+  if (params.pendingId) return `${tab}:${groupId}:pending:${params.pendingId}`;
 
-  return `${groupId}:new`;
+  return `${tab}:${groupId}:new`;
 }
 
 /** Route of the Add / Edit Expense page for these params. */
 export function expensePath(
+  tab: GroupTab,
   groupId: string,
   params: { expenseId?: string; pendingId?: string },
 ): string[] {
-  if (params.pendingId) return ['groups', groupId, 'expenses', 'pending', params.pendingId];
-  if (params.expenseId) return ['groups', groupId, 'expenses', params.expenseId];
+  if (params.pendingId) return groupPath(tab, groupId, 'expenses', 'pending', params.pendingId);
+  if (params.expenseId) return groupPath(tab, groupId, 'expenses', params.expenseId);
 
-  return ['groups', groupId, 'expenses', 'new'];
+  return groupPath(tab, groupId, 'expenses', 'new');
 }

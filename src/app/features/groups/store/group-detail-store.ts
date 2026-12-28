@@ -3,13 +3,9 @@ import { Injectable, signal } from '@angular/core';
 export type GroupDetailTab = 'overview' | 'expenses' | 'balance';
 
 /**
- * View state of the group detail screen. Root-provided so it outlives the
- * wrapper component, which is what lets a return from an expense detail land on
- * the tab and scroll offset the user left from.
+ * View state owned by one Ionic group page, including while that page is cached.
  */
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class GroupDetailStore {
   readonly groupId = signal<string | null>(null);
   readonly activeTab = signal<GroupDetailTab>('overview');

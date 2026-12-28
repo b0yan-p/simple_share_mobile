@@ -1,3 +1,4 @@
+import { groupPath, groupTab } from 'src/app/features/groups/models/group-route';
 import { changes } from 'src/app/core/services/push.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
@@ -124,8 +125,24 @@ export class ExpenseDetailComponent implements OnInit {
     this.loadExpense(this.expenseId);
   }
 
+  protected get groupOverviewPath(): string[] {
+    return groupPath('groups', this.groupId, 'details');
+  }
+
+  protected openGroupOverview(): void {
+    void this.router.navigate(this.groupOverviewPath);
+  }
+
+  protected get backHref(): string {
+    return groupTab(this.route) === 'activities'
+      ? '/activities'
+      : this.groupOverviewPath.join('/');
+  }
+
   navigateToEdit(): void {
-    this.router.navigate(['groups', this.groupId, 'expenses', this.expenseId]);
+    this.router.navigate(
+      groupPath(groupTab(this.route), this.groupId, 'expenses', this.expenseId),
+    );
   }
 
   private confirmDelete(): void {
@@ -134,7 +151,7 @@ export class ExpenseDetailComponent implements OnInit {
         this.toastService.successToast(
           refreshed ? 'Expense deleted' : 'Expense deleted. Display may be out of date.',
         );
-        this.router.navigate(['groups', this.groupId, 'details']);
+        this.openGroupOverview();
       },
       error: (err) =>
         this.toastService.errorToast(apiErrorMessage(err, 'Failed to delete expense')),

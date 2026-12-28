@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button [defaultHref]="'groups/' + groupId + '/details'" size="small" />
+      <ion-back-button [defaultHref]="backHref" size="small" />
     </ion-buttons>
     <ion-title>Expense details</ion-title>
     @if (!notFound()) {
@@ -194,7 +194,7 @@
       title="Expense not found"
       subtitle="This expense may have been deleted."
       actionLabel="Back to group"
-      (action)="router.navigate(['groups', groupId, 'details'])"
+      (action)="openGroupOverview()"
     />
   } @else if (loadError()) {
     <app-empty-state

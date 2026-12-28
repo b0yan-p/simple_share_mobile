@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { JoinGroupComponent } from './features/groups/pages/join-group/join-group.component';
 import { authGuard, guestGuard } from './auth/guards/auth.guard';
 
 export const routes: Routes = [
@@ -13,6 +14,7 @@ export const routes: Routes = [
     // focused flow the user drops into from outside the app.
     path: 'join/:token',
     canActivate: [authGuard],
+    canDeactivate: [(page: JoinGroupComponent) => page.canLeave()],
     loadComponent: () =>
       import('./features/groups/pages/join-group/join-group.component').then(
         (c) => c.JoinGroupComponent,

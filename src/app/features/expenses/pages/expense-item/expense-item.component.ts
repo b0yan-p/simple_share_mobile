@@ -1,3 +1,4 @@
+import { groupPath, groupTab } from 'src/app/features/groups/models/group-route';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { localCalendarDate } from 'src/app/shared/utils/calendar-date';
 import { CurrencyPickerComponent } from 'src/app/shared/components/currency-picker/currency-picker.component';
@@ -402,7 +403,9 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
         .subscribe({
           next: () => {
             this.finishSave('Pending expense updated');
-            this.router.navigate(['groups', this.groupId, 'details'], { replaceUrl: true });
+            this.router.navigate(groupPath('groups', this.groupId, 'details'), {
+              replaceUrl: true,
+            });
           },
           error: onError,
         });
@@ -431,7 +434,13 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
               refreshed ? 'Expense updated!' : 'Expense updated. Display may be out of date.',
             );
             this.router.navigate(
-              ['groups', this.groupId, 'expenses', this.expenseId, 'details'],
+              groupPath(
+                groupTab(this.route),
+                this.groupId,
+                'expenses',
+                this.expenseId,
+                'details',
+              ),
               { replaceUrl: true },
             );
           },
@@ -447,11 +456,17 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
                 ? 'Expense added!'
                 : 'Expense added. Display may be out of date.',
           );
-          this.router.navigate(['groups', this.groupId, 'details'], { replaceUrl: true });
+          this.router.navigate(groupPath('groups', this.groupId, 'details'), {
+            replaceUrl: true,
+          });
         },
         error: onError,
       });
     }
+  }
+
+  protected get groupOverviewHref(): string {
+    return groupPath('groups', this.groupId, 'details').join('/');
   }
 
   private finishSave(message: string): void {
@@ -466,7 +481,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
 
     this.navigatingToEditor = true;
     this.router.navigate([
-      ...expensePath(this.groupId, {
+      ...expensePath(groupTab(this.route), this.groupId, {
         expenseId: this.expenseId,
         pendingId: this.pendingTempId,
       }),
@@ -475,7 +490,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
   }
 
   private currentDraftKey(): string {
-    return draftKey(this.groupId, {
+    return draftKey(groupTab(this.route), this.groupId, {
       expenseId: this.expenseId,
       pendingId: this.pendingTempId,
     });

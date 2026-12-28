@@ -1,3 +1,4 @@
+import { groupPath } from 'src/app/features/groups/models/group-route';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { CurrencyPickerComponent } from 'src/app/shared/components/currency-picker/currency-picker.component';
 import { Component, inject, OnInit, signal } from '@angular/core';
@@ -164,7 +165,9 @@ export class GroupItemComponent implements OnInit {
         this.toastService.successToast('Group created successfully!');
         // replaceUrl drops the form from the navigation stack , otherwise back
         // returns to the still-filled form and save creates a duplicate group.
-        this.router.navigate(['groups', res.id, 'details'], { replaceUrl: true });
+        this.router.navigate(groupPath('groups', res.id, 'details'), {
+          replaceUrl: true,
+        });
       },
       error: (err) => {
         console.error('ERROR: ', err);
@@ -177,7 +180,9 @@ export class GroupItemComponent implements OnInit {
     this.facade.updateGroup(this.form.value as UpdateGroup).subscribe({
       next: (res) => {
         this.toastService.successToast('Group updated successfully!');
-        this.router.navigate(['groups', res.id, 'details'], { replaceUrl: true });
+        this.router.navigate(groupPath('groups', res.id, 'details'), {
+          replaceUrl: true,
+        });
       },
       error: (err) => {
         console.error('ERROR: ', err);

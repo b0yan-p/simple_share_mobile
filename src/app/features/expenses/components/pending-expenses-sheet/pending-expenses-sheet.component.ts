@@ -1,3 +1,4 @@
+import { groupPath } from 'src/app/features/groups/models/group-route';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, Input, OnInit, signal } from '@angular/core';
@@ -70,7 +71,7 @@ export class PendingExpensesSheetComponent implements OnInit {
 
   async onEdit(item: PendingExpense): Promise<void> {
     await this.modalController.dismiss();
-    this.router.navigate(['groups', this.groupId, 'expenses', 'pending', item.tempId]);
+    this.router.navigate(groupPath('groups', this.groupId, 'expenses', 'pending', item.tempId));
   }
 
   /**
