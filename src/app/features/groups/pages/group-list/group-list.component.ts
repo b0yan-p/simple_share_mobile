@@ -20,7 +20,7 @@ import {
 import { Observable } from 'rxjs';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { LoadStatus } from 'src/app/core/store/models/list-state.model';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
 import { ListItemComponent } from 'src/app/shared/components/list-item/list-item.component';
@@ -93,9 +93,9 @@ export class GroupListComponent implements ViewWillEnter {
 
   onDelete(id: string) {
     this.facade.deleteGroup(id).subscribe({
-      next: () => this.toastService.successToast('Group deleted successfully!'),
+      next: () => this.toastService.show('success', 'Group deleted successfully!'),
       error: (err) =>
-        this.toastService.errorToast(apiErrorMessage(err, 'Could not delete group.')),
+        this.toastService.show('error', apiErrorMessage(err, 'Could not delete group.')),
     });
   }
 }

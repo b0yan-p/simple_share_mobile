@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { GroupBalanceStore } from '../store/group-balance-store';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { GroupService } from './group.service';
 
 /**
@@ -31,7 +31,7 @@ export class GroupBalanceFacade {
         console.warn('[API ERROR] group balances', err);
         const message = apiErrorMessage(err, 'Could not load balances.');
         this.store.error.set(message);
-        if (this.store.balance()) this.toast.errorToast(message);
+        if (this.store.balance()) this.toast.show('error', message);
         return of(null);
       }),
       tap(() => this.store.loading.set(false)),

@@ -17,11 +17,12 @@ import { AndroidBackService } from './core/services/android-back.service';
 import { NetworkService } from './core/services/network.service';
 import { ShareOrbIdbService } from './core/services/shareorb-idb.service';
 import { ExpenseFacade } from './features/expenses/services/expense-facade.service';
+import { ToastHostComponent } from './shared/components/stacked-toast/stacked-toast.component';
 
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  imports: [IonApp, IonRouterOutlet, AppUpdateComponent],
+  imports: [IonApp, IonRouterOutlet, ToastHostComponent, AppUpdateComponent],
 })
 export class AppComponent implements OnInit {
   readonly push = inject(PushService);

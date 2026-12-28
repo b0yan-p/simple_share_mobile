@@ -17,7 +17,7 @@ import {
 import { ExpenseFacade } from '../../services/expense-facade.service';
 import { PendingExpense } from '../../services/expense-idb.service';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 
 @Component({
   selector: 'app-pending-expenses-sheet',
@@ -102,7 +102,8 @@ export class PendingExpensesSheetComponent implements OnInit {
         this.pendingExpenses = this.pendingExpenses.filter((e) => e.tempId !== item.tempId);
         if (this.pendingExpenses.length === 0) this.modalController.dismiss();
       },
-      error: () => this.toast.errorToast('Could not delete pending expense. Please try again.'),
+      error: () =>
+        this.toast.show('error', 'Could not delete pending expense. Please try again.'),
     });
   }
 

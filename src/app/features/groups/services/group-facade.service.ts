@@ -15,7 +15,7 @@ import {
 } from 'rxjs';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { UiService } from 'src/app/core/services/ui.service';
 import { runAndSettle } from 'src/app/shared/utils/settle.helper';
 import { CreateGroup } from '../models/create-group.model';
@@ -151,7 +151,10 @@ export class GroupFacade {
               this.paginator.pageLoading.set(false);
               if (res.totalCount > 0) {
                 if (cached)
-                  this.toastService.warnToast('Could not refresh groups. Showing cached data.');
+                  this.toastService.show(
+                    'warning',
+                    'Could not refresh groups. Showing cached data.',
+                  );
                 else this.store.setError('Could not load groups. Please try again.');
                 return of([] as GroupListItem[]);
               }
@@ -186,7 +189,7 @@ export class GroupFacade {
   private loadNextPage(page: { skip: number; take: number }) {
     if (!this.networkService.isOnline()) {
       this.paginator.pageLoading.set(false);
-      this.toastService.errorToast('Cannot load more while offline');
+      this.toastService.show('error', 'Cannot load more while offline');
       return of([] as GroupListItem[]);
     }
 
@@ -241,7 +244,7 @@ export class GroupFacade {
     if (this.paginator.pageLoading()) this.paginator.pageError.set(true);
     this.store.setError(message);
     this.paginator.pageLoading.set(false);
-    if (this.store.items().length) this.toastService.errorToast(message);
+    if (this.store.items().length) this.toastService.show('error', message);
     return of([] as GroupListItem[]);
   }
   /**
@@ -314,7 +317,7 @@ export class GroupFacade {
     console.warn('[API ERROR] recent groups', err);
     const message = apiErrorMessage(err, 'Failed to load recent groups');
     this.recentStore.setError(message);
-    if (this.recentStore.items().length) this.toastService.errorToast(message);
+    if (this.recentStore.items().length) this.toastService.show('error', message);
     return of([] as GroupListItem[]);
   }
 

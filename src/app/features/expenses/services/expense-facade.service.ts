@@ -25,7 +25,7 @@ import {
 import { ShareOrbIdbService } from 'src/app/core/services/shareorb-idb.service';
 import { NetworkService } from 'src/app/core/services/network.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { UiService } from 'src/app/core/services/ui.service';
 import { LoadStatus } from 'src/app/core/store/models/list-state.model';
 import { runAndSettle } from 'src/app/shared/utils/settle.helper';
@@ -230,7 +230,8 @@ export class ExpenseFacade {
               this.paginator.pageLoading.set(false);
               if (res.totalCount > 0) {
                 if (cached)
-                  this.toastService.warnToast(
+                  this.toastService.show(
+                    'warning',
                     'Could not refresh expenses. Showing cached data.',
                   );
                 else this.store.setError('Could not load expenses. Please try again.');
@@ -269,7 +270,7 @@ export class ExpenseFacade {
     if (!this.networkService.isOnline()) {
       this.ui.listLoading.set(false);
       this.paginator.pageLoading.set(false);
-      this.toastService.errorToast('Cannot load more while offline');
+      this.toastService.show('error', 'Cannot load more while offline');
       return of([] as ExpenseListItem[]);
     }
 
@@ -315,7 +316,7 @@ export class ExpenseFacade {
     this.paginator.pageLoading.set(false);
     const message = apiErrorMessage(err, 'Failed to load expenses');
     this.store.setError(message);
-    if (this.store.items().length && !silentError) this.toastService.errorToast(message);
+    if (this.store.items().length && !silentError) this.toastService.show('error', message);
     return of([] as ExpenseListItem[]);
   }
 
@@ -446,7 +447,7 @@ export class ExpenseFacade {
       return this.idb.getPendingExpenses().pipe(
         catchError((error) => {
           console.error('[SYNC] Could not read pending expenses', error);
-          this.toastService.warnToast('Could not read pending expenses on this device.');
+          this.toastService.show('warning', 'Could not read pending expenses on this device.');
           return of([] as PendingExpense[]);
         }),
         switchMap((pending) => {
@@ -473,7 +474,8 @@ export class ExpenseFacade {
                       map(() => false),
                       catchError((storageError) => {
                         console.error('[SYNC] Could not record pending error', storageError);
-                        this.toastService.warnToast(
+                        this.toastService.show(
+                          'warning',
                           'Could not save the sync error on this device.',
                         );
                         return of(false);
@@ -501,15 +503,17 @@ export class ExpenseFacade {
                 (ok, i) => ok && pending[i].tempId !== creatingId,
               ).length;
               const failed = results.filter((ok) => !ok).length;
-              if (synced > 0) {
-                this.toastService.successToast(
-                  `${synced} pending expense${synced > 1 ? 's' : ''} synced successfully`,
-                );
-              }
+              const syncConfirmation =
+                synced > 0
+                  ? `${synced} pending expense${synced > 1 ? 's' : ''} synced successfully.`
+                  : '';
               if (failed > 0) {
-                this.toastService.errorToast(
-                  `Failed to sync ${failed} expense${failed > 1 ? 's' : ''}. Will retry when online.`,
+                this.toastService.show(
+                  'error',
+                  `${syncConfirmation} Failed to sync ${failed} expense${failed > 1 ? 's' : ''}. Will retry when online.`.trim(),
                 );
+              } else if (syncConfirmation) {
+                this.toastService.show('success', syncConfirmation);
               }
             }),
             map(() => void 0),
@@ -544,7 +548,7 @@ export class ExpenseFacade {
     return defer(operation).pipe(
       catchError((error) => {
         console.error('[EXPENSE] Local update failed after server acceptance', error);
-        this.toastService.warnToast('Expense saved. Local data could not be refreshed.');
+        this.toastService.show('warning', 'Expense saved. Local data could not be refreshed.');
         return of(void 0);
       }),
     );

@@ -15,7 +15,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { closeOutline, trashOutline } from 'ionicons/icons';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { AvatarComponent } from 'src/app/shared/components/avatar/avatar.component';
 import { ChipComponent } from 'src/app/shared/components/chip/chip.component';
@@ -110,13 +110,14 @@ export class MemberActionsSheetComponent {
     this.groupService.removeGroupMember(this.groupId, this.member.memberId).subscribe({
       next: () => {
         this.removing.set(false);
-        void this.toastService.successToast(`${this.member.displayName} removed from group`);
+        this.toastService.show('success', `${this.member.displayName} removed from group`);
         this.modalController.dismiss({ removed: true }, 'confirm');
       },
       error: (err: HttpErrorResponse) => {
         this.removing.set(false);
         const code = err.error?.code as string | undefined;
-        void this.toastService.errorToast(
+        this.toastService.show(
+          'error',
           (code && REMOVE_ERRORS[code]) || apiErrorMessage(err, 'Could not remove member.'),
         );
       },

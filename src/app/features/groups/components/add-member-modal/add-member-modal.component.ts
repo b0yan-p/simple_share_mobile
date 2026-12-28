@@ -39,7 +39,7 @@ import {
   qrCodeOutline,
   shareSocialOutline,
 } from 'ionicons/icons';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { ConnectionItem } from 'src/app/features/connections/models/connection.model';
 import { ConnectionService } from 'src/app/features/connections/services/connection.service';
@@ -227,7 +227,8 @@ export class AddMemberModalComponent implements OnInit {
     // can no longer tell apart in the split UI.
     const taken = this.virtualNames().some((n) => n.toLowerCase() === name.toLowerCase());
     if (taken) {
-      void this.toastService.warnToast(`${name} is already on the list`);
+      this.displayName.setErrors({ duplicate: true });
+      this.displayName.markAsTouched();
       return;
     }
 
@@ -271,11 +272,13 @@ export class AddMemberModalComponent implements OnInit {
         }
 
         if (errors.length) {
-          void this.toastService.warnToast(
+          this.toastService.show(
+            'warning',
             `${added} of ${members.length} added. ${errors.join(' ')}`,
           );
         } else {
-          void this.toastService.successToast(
+          this.toastService.show(
+            'success',
             added > 1 ? `${added} people added` : 'Person added',
           );
         }

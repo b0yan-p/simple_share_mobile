@@ -1,7 +1,7 @@
 import { Directive, ElementRef, HostListener, inject, input } from '@angular/core';
 import { finalize, Observable, take } from 'rxjs';
 import { NetworkService } from '../../core/services/network.service';
-import { ToastService } from '../../core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 
 /**
  * Drives an <ion-refresher> from a factory that starts one refresh cycle.
@@ -39,7 +39,7 @@ export class RefreshDirective {
     // would settle without a request and the gesture would read as a no-op.
     // Say so instead, and never leave the spinner hanging.
     if (!this.network.isOnline()) {
-      this.toast.infoToast("You're offline. Showing what we have.");
+      this.toast.show('info', "You're offline. Showing what we have.");
       this.complete();
       return;
     }

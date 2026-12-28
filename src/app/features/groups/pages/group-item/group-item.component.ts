@@ -19,7 +19,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { peopleOutline, informationCircleOutline, gitNetworkOutline } from 'ionicons/icons';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { UiService } from 'src/app/core/services/ui.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
@@ -162,7 +162,7 @@ export class GroupItemComponent implements OnInit {
   protected create() {
     this.facade.createGroup(this.form.value as CreateGroup).subscribe({
       next: (res) => {
-        this.toastService.successToast('Group created successfully!');
+        this.toastService.show('success', 'Group created successfully!');
         // replaceUrl drops the form from the navigation stack , otherwise back
         // returns to the still-filled form and save creates a duplicate group.
         this.router.navigate(groupPath('groups', res.id, 'details'), {
@@ -171,7 +171,7 @@ export class GroupItemComponent implements OnInit {
       },
       error: (err) => {
         console.error('ERROR: ', err);
-        this.toastService.errorToast(apiErrorMessage(err, 'Could not create group.'));
+        this.toastService.show('error', apiErrorMessage(err, 'Could not create group.'));
       },
     });
   }
@@ -179,14 +179,14 @@ export class GroupItemComponent implements OnInit {
   protected update() {
     this.facade.updateGroup(this.form.value as UpdateGroup).subscribe({
       next: (res) => {
-        this.toastService.successToast('Group updated successfully!');
+        this.toastService.show('success', 'Group updated successfully!');
         this.router.navigate(groupPath('groups', res.id, 'details'), {
           replaceUrl: true,
         });
       },
       error: (err) => {
         console.error('ERROR: ', err);
-        this.toastService.errorToast(apiErrorMessage(err, 'Could not update group.'));
+        this.toastService.show('error', apiErrorMessage(err, 'Could not update group.'));
       },
     });
   }

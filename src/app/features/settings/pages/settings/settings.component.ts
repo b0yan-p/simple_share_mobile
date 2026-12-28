@@ -32,7 +32,7 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { DeletedAccountCleanup } from 'src/app/auth/services/deleted-account-cleanup.service';
 import { TokenStorageService } from 'src/app/auth/services/token-storage.service';
 import { NetworkService } from 'src/app/core/services/network.service';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { AvatarComponent } from 'src/app/shared/components/avatar/avatar.component';
 import { environment } from 'src/environments/environment';
@@ -157,9 +157,7 @@ export class SettingsComponent {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           error: (err) =>
-            void this.toast.errorToast(
-              apiErrorMessage(err, 'Could not load account settings.'),
-            ),
+            this.toast.show('error', apiErrorMessage(err, 'Could not load account settings.')),
         });
     }
   }
@@ -190,7 +188,7 @@ export class SettingsComponent {
   protected async deleteAccount(): Promise<void> {
     if (this.deleting()) return;
     if (!this.network.isOnline()) {
-      void this.toast.errorToast('Connect to the internet to delete your account.');
+      this.toast.show('error', 'Connect to the internet to delete your account.');
       return;
     }
 
@@ -205,7 +203,8 @@ export class SettingsComponent {
         !this.cleanup.pending &&
         !(error instanceof HttpErrorResponse && error.status === 401)
       ) {
-        void this.toast.errorToast(
+        this.toast.show(
+          'error',
           error instanceof HttpErrorResponse && error.status === 0
             ? 'Connection lost. Account deletion could not be confirmed. Please try again.'
             : apiErrorMessage(error, 'Could not delete your account. Please try again.'),

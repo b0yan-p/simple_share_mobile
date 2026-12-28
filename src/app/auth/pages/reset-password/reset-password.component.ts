@@ -8,7 +8,7 @@ import { IonContent, IonIcon, IonInput, NavController } from '@ionic/angular/sta
 import { addIcons } from 'ionicons';
 import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
 import { finalize, map } from 'rxjs';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { PASSWORD_HINT, PASSWORD_PATTERN, passwordsMatch } from '../../password-policy';
 import { AuthService } from '../../services/auth.service';
 import { TokenStorageService } from '../../services/token-storage.service';
@@ -119,7 +119,7 @@ export class ResetPasswordComponent {
             .navigateRoot('/login', { replaceUrl: true })
             .then((navigated) => {
               if (navigated) {
-                void this.toast.successToast('Password reset. Log in with your new password.');
+                this.toast.show('success', 'Password reset. Log in with your new password.');
               }
             })
             .catch(() => {

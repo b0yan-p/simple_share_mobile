@@ -20,7 +20,7 @@ import {
   personOutline,
 } from 'ionicons/icons';
 import { first } from 'rxjs';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { GoogleSignInButtonComponent } from 'src/app/shared/components/google-sign-in-button/google-sign-in-button.component';
 import { AppleSignInButtonComponent } from 'src/app/shared/components/apple-sign-in-button/apple-sign-in-button.component';
 import { PASSWORD_HINT, PASSWORD_PATTERN, passwordsMatch } from '../../password-policy';
@@ -149,7 +149,7 @@ export class RegisterComponent {
           this.loading.set(false);
 
           console.error('Registration failed', err);
-          this.toastService.errorToast(this.errorMessage(err, 'Could not create account'));
+          this.toastService.show('error', this.errorMessage(err, 'Could not create account'));
         },
       });
   }
@@ -210,7 +210,7 @@ export class RegisterComponent {
           if (isGoogleSignInCancelled(err)) return;
 
           console.error('Google sign-in failed', err);
-          this.toastService.errorToast(this.errorMessage(err, 'Google sign-in failed'));
+          this.toastService.show('error', this.errorMessage(err, 'Google sign-in failed'));
         },
       });
   }
@@ -232,7 +232,7 @@ export class RegisterComponent {
           if (isAppleSignInCancelled(err)) return;
 
           console.error('Apple sign-in failed', err);
-          void this.toastService.errorToast(this.errorMessage(err, 'Apple sign-in failed'));
+          this.toastService.show('error', this.errorMessage(err, 'Apple sign-in failed'));
         },
       });
   }

@@ -41,7 +41,7 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 import { first, from, forkJoin } from 'rxjs';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { UiService } from 'src/app/core/services/ui.service';
 import { GroupMember } from 'src/app/features/groups/models/group-member.model';
@@ -394,7 +394,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
       // The draft is deliberately left intact so the user can retry.
       this.saving.set(false);
       this.uiService.itemLoading.set(false);
-      this.toastService.errorToast(apiErrorMessage(err, 'Failed to save expense'));
+      this.toastService.show('error', apiErrorMessage(err, 'Failed to save expense'));
     };
 
     if (this.pendingMode) {
@@ -473,7 +473,7 @@ export class ExpenseItemComponent implements ViewDidEnter, ViewWillEnter, ViewWi
     this.saving.set(false);
     this.uiService.itemLoading.set(false);
     this.draftStore.clear();
-    this.toastService.successToast(message);
+    this.toastService.show('success', message);
   }
 
   private openEditor(kind: AllocationKind): void {

@@ -14,11 +14,11 @@
 @use './theme/components/button';
 @use './theme/components/card';
 @use './theme/components/tab-bar';
+@use './theme/components/stacked-toast';
 @use './theme/components/header';
 @use './theme/components/input';
 @use './theme/components/modal';
 @use './theme/components/surface-card';
-@use './theme/components/toast';
 
 /* Core CSS required for Ionic components to work properly */
 @import '@ionic/angular/css/core.css';

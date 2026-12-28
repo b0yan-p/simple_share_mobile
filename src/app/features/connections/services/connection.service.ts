@@ -37,7 +37,7 @@ export class ConnectionService extends BaseService<ConnectionItem> {
           // A request that raced the connection dropping fails with a raw
           // "0 Unknown Error"; surface the offline cause instead.
           this.error.set(apiErrorMessage(err, 'Could not load friends.'));
-          if (this.items().length) this.toastService.errorToast(this.error()!);
+          if (this.items().length) this.toastService.show('error', this.error()!);
           return EMPTY;
         }),
       )

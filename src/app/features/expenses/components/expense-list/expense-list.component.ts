@@ -20,7 +20,7 @@ import { addIcons } from 'ionicons';
 import { timeOutline } from 'ionicons/icons';
 import { from, map, Observable, switchMap, tap } from 'rxjs';
 import { NetworkService } from 'src/app/core/services/network.service';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
 import { PaginateDirective } from 'src/app/shared/directives/paginate.directive';
@@ -193,12 +193,13 @@ export class ExpenseListComponent implements OnInit {
       next: (refreshed) => {
         // TODO instead of reloading the whole list (facade.deleteExpense does that
         // for us now) we should just drop the deleted expense from state and cache
-        this.toastService.successToast(
+        this.toastService.show(
+          'success',
           refreshed ? 'Expense deleted' : 'Expense deleted. Display may be out of date.',
         );
       },
       error: (err) =>
-        this.toastService.errorToast(apiErrorMessage(err, 'Failed to delete expense')),
+        this.toastService.show('error', apiErrorMessage(err, 'Failed to delete expense')),
     });
   }
 }

@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, IonContent, IonIcon } from '@ionic/angular/standalone';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { GoogleSignInButtonComponent } from 'src/app/shared/components/google-sign-in-button/google-sign-in-button.component';
 import { AppleSignInButtonComponent } from 'src/app/shared/components/apple-sign-in-button/apple-sign-in-button.component';
 import { PendingInvitationService } from '../../services/pending-invitation.service';
@@ -50,7 +50,7 @@ export class WelcomeComponent {
     if (revocationWarning) {
       void this.showAppleRevocationWarning();
     } else if (deleted) {
-      void this.toastService.successToast('Your account has been deleted successfully.');
+      this.toastService.show('success', 'Your account has been deleted successfully.');
     }
     addIcons({ mailOutline, personAddOutline });
   }
@@ -86,7 +86,7 @@ export class WelcomeComponent {
           if (isGoogleSignInCancelled(err)) return;
 
           console.error('Google sign-in failed', err);
-          this.toastService.errorToast(this.signInErrorMessage(err));
+          this.toastService.show('error', this.signInErrorMessage(err));
         },
       });
   }
@@ -108,7 +108,7 @@ export class WelcomeComponent {
           if (isAppleSignInCancelled(err)) return;
 
           console.error('Apple sign-in failed', err);
-          void this.toastService.errorToast(this.signInErrorMessage(err, 'Apple sign-in failed'));
+          this.toastService.show('error', this.signInErrorMessage(err, 'Apple sign-in failed'));
         },
       });
   }

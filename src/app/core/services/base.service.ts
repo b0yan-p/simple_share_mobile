@@ -20,7 +20,7 @@ import { BaseModel } from '../models/base-model';
 import { PageData } from '../models/page-data';
 import { PaginatorService } from './paginator.service';
 import { apiErrorMessage } from './api-error';
-import { ToastService } from './toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { UiService } from './ui.service';
 
 @Injectable({
@@ -96,7 +96,7 @@ export abstract class BaseService<
                 this.pageLoading.set(false);
                 const message = apiErrorMessage(err, 'Failed to load data.');
                 this.listError.set(message);
-                if (this.items().length) this.toastService.errorToast(message);
+                if (this.items().length) this.toastService.show('error', message);
                 return EMPTY;
               }),
               finalize(() => this.listSettled.next()),
@@ -150,7 +150,7 @@ export abstract class BaseService<
       catchError((err) => {
         console.error(err);
         this.uiService.itemLoading.set(false);
-        this.toastService.errorToast(apiErrorMessage(err, 'Failed to update item.'));
+        this.toastService.show('error', apiErrorMessage(err, 'Failed to update item.'));
         throw err;
       }),
     );
@@ -168,7 +168,7 @@ export abstract class BaseService<
       catchError((err) => {
         console.error(err);
         this.uiService.itemLoading.set(false);
-        this.toastService.errorToast(apiErrorMessage(err, 'Failed to create item.'));
+        this.toastService.show('error', apiErrorMessage(err, 'Failed to create item.'));
         throw err;
       }),
     );
@@ -192,7 +192,7 @@ export abstract class BaseService<
       catchError((err) => {
         console.error(err);
         this.uiService.itemLoading.set(false);
-        this.toastService.errorToast(apiErrorMessage(err, 'Failed to delete item.'));
+        this.toastService.show('error', apiErrorMessage(err, 'Failed to delete item.'));
         throw err;
       }),
     );

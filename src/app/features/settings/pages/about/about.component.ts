@@ -21,7 +21,7 @@ import {
   heartOutline,
   shareSocialOutline,
 } from 'ionicons/icons';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { UiService } from 'src/app/core/services/ui.service';
 import { environment } from 'src/environments/environment';
 import { HelpFeedbackSheetComponent } from '../../components/help-feedback-sheet/help-feedback-sheet.component';
@@ -89,9 +89,9 @@ export class AboutComponent {
       if (!available) {
         try {
           await navigator.clipboard.writeText(this.websiteUrl);
-          void this.toast.successToast('ShareOrb link copied.');
+          this.toast.show('success', 'ShareOrb link copied.');
         } catch {
-          void this.toast.errorToast('Could not copy the link. Please try again.');
+          this.toast.show('error', 'Could not copy the link. Please try again.');
         }
         return;
       }
@@ -104,7 +104,7 @@ export class AboutComponent {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (!/cancel|abort/i.test(message)) {
-        void this.toast.errorToast('Could not open sharing. Please try again.');
+        this.toast.show('error', 'Could not open sharing. Please try again.');
       }
     } finally {
       this.sharing.set(false);

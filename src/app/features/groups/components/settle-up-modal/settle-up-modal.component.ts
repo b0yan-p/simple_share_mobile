@@ -32,7 +32,7 @@ import { concatMap, startWith } from 'rxjs';
 import { ExpenseFacade } from 'src/app/features/expenses/services/expense-facade.service';
 import { ExpenseService } from 'src/app/features/expenses/services/expense.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { fromMinor, toMinor } from 'src/app/features/expenses/utils/money.util';
 
 /** How the entered amount relates to the outstanding balance. */
@@ -208,7 +208,7 @@ export class SettleUpModalComponent implements OnInit {
           this.submittingChange.emit(false);
           this.modalController.dismiss({ success: true }, 'confirm');
           if (!refreshed) {
-            this.toastService.warnToast('Payment recorded. Display may be out of date.');
+            this.toastService.show('warning', 'Payment recorded. Display may be out of date.');
           }
         },
         error: (err) => {

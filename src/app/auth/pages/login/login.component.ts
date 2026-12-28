@@ -19,7 +19,7 @@ import {
   mailOutline,
 } from 'ionicons/icons';
 import { first } from 'rxjs';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { GoogleSignInButtonComponent } from 'src/app/shared/components/google-sign-in-button/google-sign-in-button.component';
 import { AppleSignInButtonComponent } from 'src/app/shared/components/apple-sign-in-button/apple-sign-in-button.component';
 import { AuthService } from '../../services/auth.service';
@@ -137,7 +137,7 @@ export class LoginComponent {
             return;
           }
 
-          this.toastService.errorToast(this.errorMessage(err, 'Login failed'));
+          this.toastService.show('error', this.errorMessage(err, 'Login failed'));
         },
       });
   }
@@ -176,7 +176,7 @@ export class LoginComponent {
           if (isGoogleSignInCancelled(err)) return;
 
           console.error('Google sign-in failed', err);
-          this.toastService.errorToast(this.errorMessage(err, 'Google sign-in failed'));
+          this.toastService.show('error', this.errorMessage(err, 'Google sign-in failed'));
         },
       });
   }
@@ -198,7 +198,7 @@ export class LoginComponent {
           if (isAppleSignInCancelled(err)) return;
 
           console.error('Apple sign-in failed', err);
-          void this.toastService.errorToast(this.errorMessage(err, 'Apple sign-in failed'));
+          this.toastService.show('error', this.errorMessage(err, 'Apple sign-in failed'));
         },
       });
   }

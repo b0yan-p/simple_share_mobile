@@ -19,7 +19,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { PASSWORD_HINT, PASSWORD_PATTERN, passwordsMatch } from 'src/app/auth/password-policy';
 import { AuthService } from 'src/app/auth/services/auth.service';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 
 type PasswordField = 'currentPassword' | 'newPassword' | 'repeatPassword';
 
@@ -117,7 +117,7 @@ export class ChangePasswordDialogComponent {
         next: () => {
           this.passwordSaving.set(false);
           this.dismissPassword();
-          void this.toast.successToast('Password changed.');
+          this.toast.show('success', 'Password changed.');
         },
         error: (error: HttpErrorResponse) => {
           this.passwordSaving.set(false);

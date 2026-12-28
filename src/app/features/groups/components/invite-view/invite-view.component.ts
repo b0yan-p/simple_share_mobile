@@ -11,7 +11,7 @@ import {
   shareSocialOutline,
 } from 'ionicons/icons';
 import { first, from } from 'rxjs';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { GroupService } from '../../services/group.service';
 import { environment } from 'src/environments/environment';
@@ -80,8 +80,8 @@ export class InviteViewComponent implements OnInit {
     from(navigator.clipboard.writeText(this.inviteLink()))
       .pipe(first())
       .subscribe({
-        next: () => this.toastService.successToast('Link copied'),
-        error: () => this.toastService.errorToast("Couldn't copy the link"),
+        next: () => this.toastService.show('success', 'Link copied'),
+        error: () => this.toastService.show('error', "Couldn't copy the link"),
       });
   }
 
@@ -116,7 +116,7 @@ export class InviteViewComponent implements OnInit {
     } catch (error) {
       if (isShareCancelled(error)) return;
 
-      this.toastService.errorToast("Couldn't open the share sheet");
+      this.toastService.show('error', "Couldn't open the share sheet");
     }
   }
 

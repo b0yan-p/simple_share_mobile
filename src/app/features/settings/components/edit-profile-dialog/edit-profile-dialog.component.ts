@@ -19,6 +19,7 @@ import { Subscription } from 'rxjs';
 import { ProfileService } from '../../services/profile.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
 import { OrbLoaderComponent } from 'src/app/shared/components/orb-loader/orb-loader.component';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 
 @Component({
   selector: 'app-edit-profile-dialog',
@@ -43,6 +44,7 @@ export class EditProfileDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly breakpoints = [0, 1];
   private readonly profiles = inject(ProfileService);
+  private readonly toast = inject(ToastService);
   private loadRequest?: Subscription;
   protected readonly state = signal<'loading' | 'loadError' | 'ready' | 'saving'>('loading');
   protected readonly error = signal('');
@@ -107,6 +109,7 @@ export class EditProfileDialogComponent {
         next: () => {
           this.state.set('ready');
           this.editOpen.set(false);
+          this.toast.show('success', 'Profile updated.');
         },
         error: (err) => {
           this.state.set('ready');

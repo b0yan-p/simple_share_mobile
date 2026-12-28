@@ -22,7 +22,7 @@ import {
 } from '@ionic/angular/standalone';
 import { HttpErrorResponse } from '@angular/common/http';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { GroupFacade } from 'src/app/features/groups/services/group-facade.service';
 import { AvatarComponent } from 'src/app/shared/components/avatar/avatar.component';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
@@ -148,13 +148,14 @@ export class ExpenseDetailComponent implements OnInit {
   private confirmDelete(): void {
     this.expenseFacade.deleteExpense(this.groupId, this.expenseId).subscribe({
       next: (refreshed) => {
-        this.toastService.successToast(
+        this.toastService.show(
+          'success',
           refreshed ? 'Expense deleted' : 'Expense deleted. Display may be out of date.',
         );
         this.openGroupOverview();
       },
       error: (err) =>
-        this.toastService.errorToast(apiErrorMessage(err, 'Failed to delete expense')),
+        this.toastService.show('error', apiErrorMessage(err, 'Failed to delete expense')),
     });
   }
 

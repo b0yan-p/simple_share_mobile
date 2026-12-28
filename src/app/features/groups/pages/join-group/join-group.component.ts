@@ -27,7 +27,7 @@ import {
 import { TokenStorageService } from 'src/app/auth/services/token-storage.service';
 import { PendingInvitationService } from 'src/app/auth/services/pending-invitation.service';
 import { apiErrorMessage } from 'src/app/core/services/api-error';
-import { ToastService } from 'src/app/core/services/toast.service';
+import { ToastService } from 'src/app/shared/components/stacked-toast/toast.service';
 import { AvatarComponent } from 'src/app/shared/components/avatar/avatar.component';
 import { EmptyStateComponent } from 'src/app/shared/components/empty-state/empty-state.component';
 import { InvitePreview } from '../../models/invite-preview.model';
@@ -170,7 +170,7 @@ export class JoinGroupComponent implements OnInit, ViewWillEnter, ViewWillLeave 
             this.invitations.clear(this.token);
           }
           this.joining.set(false);
-          this.toastService.errorToast(apiErrorMessage(err, 'Could not join group.'));
+          this.toastService.show('error', apiErrorMessage(err, 'Could not join group.'));
         },
       });
   }
