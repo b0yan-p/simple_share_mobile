@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  appVersion: '1.1.0',
+  appVersion: '1.0.0',
 
   baseAPIUrl: 'https://api.shareorb.app/api',
   clientUrl: 'https://shareorb.app',
@@ -9,7 +9,7 @@ export const environment = {
     // If we have optional update and user says "Later", we will not show the update prompt again for this many hours.
     optionalUpdateCooldownHours: 1,
     // Time (in seconds) of cache expiration for the Remote Config values. If the cache is expired, we will fetch new values from the server.
-    remoteConfigCacheExpiration: 0,
+    remoteConfigCacheExpiration: 7200,
   },
 
   // Web OAuth client id - the audience the backend accepts. Not a secret: an
